@@ -47,6 +47,8 @@ BEST_COMPACT_PER_COUNTRY = int(os.environ.get("BEST_COMPACT_PER_COUNTRY", "1"))
 # Each selected server is re-tested several times in a row; a config is kept
 # only if every probe succeeds and it delivers a minimum real throughput.
 VALIDATE_PROBES = int(os.environ.get("VALIDATE_PROBES", "2"))
+# White servers are flakier under allowlist, so require one extra probe.
+WHITE_VALIDATE_PROBES = int(os.environ.get("WHITE_VALIDATE_PROBES", "3"))
 VALIDATE_GAP = float(os.environ.get("VALIDATE_GAP", "2"))
 VALIDATE_CONCURRENCY = int(os.environ.get("VALIDATE_CONCURRENCY", "24"))
 VALIDATE_TOTAL_TIMEOUT = float(os.environ.get("VALIDATE_TOTAL_TIMEOUT", "480"))
@@ -71,6 +73,9 @@ AUTO_DISABLE_COOLDOWN = int(os.environ.get("AUTO_DISABLE_COOLDOWN", "6"))
 
 HEALTH_FILE = DATA_DIR / "health.json"
 SOURCES_STATE_FILE = DATA_DIR / "sources_state.json"
+# A config confirmed from a real RU allowlist connection is only trusted for a
+# short time: free servers rotate every few hours.
+RU_VERIFIED_TTL_HOURS = float(os.environ.get("RU_VERIFIED_TTL_HOURS", "3"))
 
 # --- sources -----------------------------------------------------------------
 # Each source is tagged as black-list or white-list. `fallbacks` are tried when

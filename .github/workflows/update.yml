@@ -70,6 +70,8 @@ jobs:
           WHITELIST_GATE: "1"
           DISABLED_SOURCES: ${{ vars.DISABLED_SOURCES }}
           VALIDATE_PROBES: "2"
+          WHITE_VALIDATE_PROBES: "3"
+          RU_VERIFIED_TTL_HOURS: "3"
           VALIDATE_CONCURRENCY: "24"
           MIN_SPEED_MBPS: "0"
           MAX_TRIES_PER_COUNTRY: "18"

@@ -111,12 +111,25 @@ def load_verified() -> dict:
 
 
 def build_verified(proxies: list, entries: dict) -> list:
-    """Turn verified entries into Result objects that bypass the liveness gate."""
+    """Turn verified entries into Result objects, but only while they are fresh."""
     if not entries:
         return []
     by_key = {proxy.key: proxy for proxy in proxies}
+    now = datetime.now(timezone.utc)
     results = []
+    expired = 0
     for key, meta in entries.items():
+        confirmed = meta.get("confirmed")
+        if confirmed:
+            try:
+                when = datetime.fromisoformat(str(confirmed))
+                if when.tzinfo is None:
+                    when = when.replace(tzinfo=timezone.utc)
+                if (now - when).total_seconds() > config.RU_VERIFIED_TTL_HOURS * 3600:
+                    expired += 1
+                    continue
+            except ValueError:
+                pass
         proxy = by_key.get(key) or parse_line(str(meta.get("url") or ""), "white", "verified")
         if proxy is None:
             continue
@@ -131,6 +144,8 @@ def build_verified(proxies: list, entries: dict) -> list:
         result.custom_name = str(meta.get("name") or "✅ LTE  📶")
         result.verified = True
         results.append(result)
+    if expired:
+        log(f"Verified RU configs expired (>{config.RU_VERIFIED_TTL_HOURS:g}h): {expired}")
     return results
 
 
@@ -170,6 +185,7 @@ def select_validated(
     per_country: int,
     per_endpoint: int = 2,
     health: object | None = None,
+    probes: int | None = None,
 ) -> list:
     """Re-test the best candidate of every country several times.
 
@@ -219,7 +235,7 @@ def select_validated(
                     socks_port,
                     candidate.tcp_ms,
                     measure_speed=True,
-                    probes=config.VALIDATE_PROBES,
+                    probes=probes or config.VALIDATE_PROBES,
                     require_speed=False,
                 )
             except Exception:  # noqa: BLE001
@@ -402,7 +418,8 @@ def main() -> int:
         all_black, ports, config.VALIDATE_CONCURRENCY, config.BEST_PER_COUNTRY, config.MAX_PER_ENDPOINT, health
     )
     best_white_ext = select_validated(
-        all_white, ports, config.VALIDATE_CONCURRENCY, config.BEST_PER_COUNTRY, config.MAX_PER_ENDPOINT, health
+        all_white, ports, config.VALIDATE_CONCURRENCY, config.BEST_PER_COUNTRY,
+        config.MAX_PER_ENDPOINT, health, config.WHITE_VALIDATE_PROBES
     )
 
     if not best_black_ext and all_black:
@@ -535,6 +552,10 @@ def main() -> int:
         "health": {
             "enabled": health is not None,
             "tracked": len(health.configs) if health is not None else 0,
+        },
+        "verified": {
+            "active": len(verified),
+            "ttl_hours": config.RU_VERIFIED_TTL_HOURS,
         },
         "sources_paused": paused,
         "whitelist": {
