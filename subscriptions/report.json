@@ -1,0 +1,288 @@
+{
+  "updated": "2026-11-29T10:06:10+00:00",
+  "duration_sec": 522.5,
+  "sources": [
+    {
+      "id": "igareck-black-vless-mobile",
+      "type": "black",
+      "url": "https://raw.githack.com/igareck/vpn-configs-for-russia/main/BLACK_VLESS_RUS_mobile.txt",
+      "links": 146,
+      "parsed": 137,
+      "unsupported": 9
+    },
+    {
+      "id": "igareck-black-ss-all",
+      "type": "black",
+      "url": "https://raw.githack.com/igareck/vpn-configs-for-russia/main/BLACK_SS%2BAll_RUS.txt",
+      "links": 268,
+      "parsed": 245,
+      "unsupported": 23
+    },
+    {
+      "id": "barry-far-sub4",
+      "type": "black",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub4.txt",
+      "links": 500,
+      "parsed": 496,
+      "unsupported": 4
+    },
+    {
+      "id": "barry-far-sub8",
+      "type": "black",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub8.txt",
+      "links": 500,
+      "parsed": 500,
+      "unsupported": 0
+    },
+    {
+      "id": "barry-far-sub3",
+      "type": "black",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub3.txt",
+      "links": 500,
+      "parsed": 489,
+      "unsupported": 11
+    },
+    {
+      "id": "barry-far-sub1",
+      "type": "black",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub1.txt",
+      "links": 494,
+      "parsed": 491,
+      "unsupported": 3
+    },
+    {
+      "id": "barry-far-sub5",
+      "type": "black",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub5.txt",
+      "links": 500,
+      "parsed": 500,
+      "unsupported": 0
+    },
+    {
+      "id": "barry-far-sub2",
+      "type": "black",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub2.txt",
+      "links": 500,
+      "parsed": 500,
+      "unsupported": 0
+    },
+    {
+      "id": "barry-far-sub7",
+      "type": "black",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub7.txt",
+      "links": 500,
+      "parsed": 500,
+      "unsupported": 0
+    },
+    {
+      "id": "barry-far-sub6",
+      "type": "black",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub6.txt",
+      "links": 500,
+      "parsed": 500,
+      "unsupported": 0
+    },
+    {
+      "id": "whoahaow-bypass-all",
+      "type": "white",
+      "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-all.txt",
+      "links": 1429,
+      "parsed": 1429,
+      "unsupported": 0
+    },
+    {
+      "id": "flat447-black-full",
+      "type": "black",
+      "url": "https://github.com/FLAT447/v2ray-lists/raw/refs/heads/main/BLACK_FULL.txt",
+      "links": 71,
+      "parsed": 71,
+      "unsupported": 0
+    },
+    {
+      "id": "goida-black-6",
+      "type": "black",
+      "url": "https://github.com/aneek0/goida-vpn-configs/raw/refs/heads/main/githubmirror/6.txt",
+      "links": 104,
+      "parsed": 104,
+      "unsupported": 0
+    },
+    {
+      "id": "goida-black-22",
+      "type": "black",
+      "url": "https://github.com/aneek0/goida-vpn-configs/raw/refs/heads/main/githubmirror/22.txt",
+      "links": 226,
+      "parsed": 226,
+      "unsupported": 0
+    },
+    {
+      "id": "goida-black-24",
+      "type": "black",
+      "url": "https://github.com/aneek0/goida-vpn-configs/raw/refs/heads/main/githubmirror/24.txt",
+      "links": 783,
+      "parsed": 783,
+      "unsupported": 0
+    },
+    {
+      "id": "goida-black-23",
+      "type": "black",
+      "url": "https://github.com/aneek0/goida-vpn-configs/raw/refs/heads/main/githubmirror/23.txt",
+      "links": 533,
+      "parsed": 533,
+      "unsupported": 0
+    },
+    {
+      "id": "flat447-white-full",
+      "type": "white",
+      "url": "https://github.com/FLAT447/v2ray-lists/raw/refs/heads/main/WHITE_FULL.txt",
+      "links": 15,
+      "parsed": 15,
+      "unsupported": 0
+    },
+    {
+      "id": "goida-black-25",
+      "type": "black",
+      "url": "https://github.com/aneek0/goida-vpn-configs/raw/refs/heads/main/githubmirror/25.txt",
+      "links": 258,
+      "parsed": 258,
+      "unsupported": 0
+    },
+    {
+      "id": "goida-black-1",
+      "type": "black",
+      "url": "https://github.com/aneek0/goida-vpn-configs/raw/refs/heads/main/githubmirror/1.txt",
+      "links": 4746,
+      "parsed": 4388,
+      "unsupported": 358
+    },
+    {
+      "id": "goida-white-26",
+      "type": "white",
+      "url": "https://github.com/aneek0/goida-vpn-configs/raw/refs/heads/main/githubmirror/26.txt",
+      "links": 4297,
+      "parsed": 4252,
+      "unsupported": 45
+    },
+    {
+      "id": "igareck-white-cidr-all",
+      "type": "white",
+      "url": "https://translated.turbopages.org/proxy_u/de-de.ru.b9a46857-6b0be7af-7f5a3117-74722d776562/https/bitbucket.org/igareck/vpn-configs-for-russia/raw/main/WHITE-CIDR-RU-all.txt",
+      "links": 11,
+      "parsed": 11,
+      "unsupported": 0
+    },
+    {
+      "id": "igareck-white-sni-all",
+      "type": "white",
+      "url": null,
+      "links": 0,
+      "parsed": 0,
+      "unsupported": 0
+    },
+    {
+      "id": "igareck-white-reality-mobile",
+      "type": "white",
+      "url": "https://translated.turbopages.org/proxy_u/de-de.ru.f57ea606-6b0be799-993d0be1-74722d776562/https/bitbucket.org/igareck/vpn-configs-for-russia/raw/main/Vless-Reality-White-Lists-Rus-Mobile.txt",
+      "links": 11,
+      "parsed": 11,
+      "unsupported": 0
+    }
+  ],
+  "counts": {
+    "unique": 11342,
+    "reachable": 4959,
+    "dead": 827,
+    "unknown": 5556,
+    "tested": 7272,
+    "alive": 1976,
+    "black": 1718,
+    "white": 939
+  },
+  "countries": {
+    "black": {
+      "US": 484,
+      "NL": 408,
+      "DE": 210,
+      "JP": 185,
+      "SG": 73,
+      "FR": 65,
+      "FI": 34,
+      "GB": 31,
+      "PL": 22,
+      "ES": 22,
+      "IT": 20,
+      "CA": 19,
+      "RU": 18,
+      "IN": 14,
+      "KZ": 12,
+      "SE": 11,
+      "KR": 11,
+      "CH": 10,
+      "HK": 10,
+      "EE": 7,
+      "CZ": 7,
+      "BY": 7,
+      "AT": 4,
+      "GR": 4,
+      "RO": 4,
+      "LV": 3,
+      "BR": 3,
+      "AU": 3,
+      "ZA": 3,
+      "BG": 2,
+      "TH": 2,
+      "VN": 2,
+      "UA": 1,
+      "LU": 1,
+      "NO": 1,
+      "TR": 1,
+      "TW": 1,
+      "SA": 1,
+      "CN": 1,
+      "DK": 1
+    },
+    "white": {
+      "US": 265,
+      "NL": 174,
+      "DE": 147,
+      "JP": 57,
+      "SG": 56,
+      "FI": 46,
+      "FR": 33,
+      "PL": 23,
+      "RU": 17,
+      "GB": 16,
+      "ES": 14,
+      "IT": 13,
+      "EE": 12,
+      "CA": 11,
+      "SE": 10,
+      "HK": 5,
+      "IN": 5,
+      "CH": 4,
+      "CZ": 4,
+      "LV": 4,
+      "KR": 4,
+      "AT": 3,
+      "BR": 3,
+      "RO": 3,
+      "GR": 2,
+      "BY": 2,
+      "TH": 2,
+      "NO": 1,
+      "BG": 1,
+      "AU": 1,
+      "IE": 1
+    }
+  },
+  "subscriptions": {
+    "1-best-all": 58,
+    "2-best-blacklist": 40,
+    "3-best-whitelist": 31,
+    "4-full-whitelist": 939,
+    "5-full-blacklist": 1718
+  },
+  "skipped": [],
+  "errors": [
+    "igareck-white-sni-all: source unreachable"
+  ]
+}
