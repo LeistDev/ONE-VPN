@@ -69,7 +69,8 @@ jobs:
           VALIDATE_PROBES: "3"
           VALIDATE_CONCURRENCY: "24"
           MIN_SPEED_MBPS: "0.5"
-          MAX_TRIES_PER_COUNTRY: "3"
+          MAX_TRIES_PER_COUNTRY: "6"
+          BEST_PER_COUNTRY: "3"
         run: python -m scripts.main
 
       - name: Commit updated subscriptions

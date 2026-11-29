@@ -117,11 +117,19 @@ def select_validated(results: list, ports: queue.Queue, concurrency: int) -> lis
 
     deadline = time.time() + config.VALIDATE_TOTAL_TIMEOUT
     countries = list(grouped.keys())
+    per_country = max(1, config.BEST_PER_COUNTRY)
 
-    def work(country: str):
-        if time.time() > deadline:
-            return None
-        for candidate in grouped[country][: config.MAX_TRIES_PER_COUNTRY]:
+    def work(country: str) -> list:
+        selected = []
+        tried = 0
+        for candidate in grouped[country]:
+            if len(selected) >= per_country:
+                break
+            if tried >= config.MAX_TRIES_PER_COUNTRY:
+                break
+            if time.time() > deadline:
+                break
+            tried += 1
             socks_port = ports.get()
             try:
                 validated = checker.test_proxy(
@@ -137,20 +145,17 @@ def select_validated(results: list, ports: queue.Queue, concurrency: int) -> lis
             finally:
                 ports.put(socks_port)
             if validated is not None:
-                return validated
-            if time.time() > deadline:
-                return None
-        return None
+                selected.append(validated)
+        return selected
 
-    kept = []
+    kept: list = []
     done = 0
     with ThreadPoolExecutor(max_workers=concurrency) as pool:
-        for result in pool.map(work, countries):
+        for country_results in pool.map(work, countries):
             done += 1
-            if result is not None:
-                kept.append(result)
+            kept.extend(country_results)
             if done % 10 == 0 or done == len(countries):
-                log(f"  validated {done}/{len(countries)} countries, kept {len(kept)}")
+                log(f"  validated {done}/{len(countries)} countries, kept {len(kept)} servers")
     return kept
 
 
@@ -246,7 +251,7 @@ def main() -> int:
 
     log(
         f"Final validation: {config.VALIDATE_PROBES} probes, "
-        f"min {config.MIN_SPEED_MBPS} Mbit/s, up to {config.MAX_TRIES_PER_COUNTRY} tries/country"
+        f"min {config.MIN_SPEED_MBPS} Mbit/s, up to {config.BEST_PER_COUNTRY} servers/country"
     )
     best_black = select_validated(all_black, ports, config.VALIDATE_CONCURRENCY)
     best_white = select_validated(all_white, ports, config.VALIDATE_CONCURRENCY)
@@ -258,7 +263,10 @@ def main() -> int:
         log("  no white configs passed the gate, falling back to single-probe best")
         best_white = builder.best_per_country(all_white)
 
-    log(f"Validated black: {len(best_black)} countries | white: {len(best_white)} countries")
+    log(
+        f"Validated black: {len(best_black)} servers / {len({r.country for r in best_black})} countries "
+        f"| white: {len(best_white)} servers / {len({r.country for r in best_white})} countries"
+    )
 
     def sort_countries(items):
         return sorted(items, key=lambda r: builder.country_label(r.country).lower())
@@ -274,9 +282,9 @@ def main() -> int:
         mixed.append((result, "white"))
 
     entries = {
-        "1-best-all": (mixed, False),
-        "2-best-blacklist": ([(r, "black") for r in sort_countries(best_black)], False),
-        "3-best-whitelist": ([(r, "white") for r in sort_countries(best_white)], False),
+        "1-best-all": (mixed, True),
+        "2-best-blacklist": ([(r, "black") for r in sort_countries(best_black)], True),
+        "3-best-whitelist": ([(r, "white") for r in sort_countries(best_white)], True),
         "4-full-whitelist": ([(r, "white") for r in sort_countries(all_white)], True),
         "5-full-blacklist": ([(r, "black") for r in sort_countries(all_black)], True),
     }
@@ -327,6 +335,10 @@ def main() -> int:
             "white": dict(Counter(r.country for r in all_white).most_common()),
         },
         "validated": {"black": len(best_black), "white": len(best_white)},
+        "validated_countries": {
+            "black": len({r.country for r in best_black}),
+            "white": len({r.country for r in best_white}),
+        },
         "subscriptions": written,
         "skipped": skipped,
         "errors": errors,

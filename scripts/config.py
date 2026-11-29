@@ -28,6 +28,11 @@ PORT_BASE = int(os.environ.get("PORT_BASE", "23000"))
 MAX_TESTS_PER_TYPE = int(os.environ.get("MAX_TESTS_PER_TYPE", "4000"))
 FETCH_TIMEOUT = float(os.environ.get("FETCH_TIMEOUT", "45"))
 
+# How many validated servers to keep per country in the "best" subscriptions.
+# More than one gives the client fallbacks when a single node is blocked on a
+# particular carrier/region.
+BEST_PER_COUNTRY = int(os.environ.get("BEST_PER_COUNTRY", "3"))
+
 # --- final validation gate (applied to the "best" subscriptions) -------------
 # Each selected server is re-tested several times in a row; a config is kept
 # only if every probe succeeds and it delivers a minimum real throughput.
@@ -35,7 +40,7 @@ VALIDATE_PROBES = int(os.environ.get("VALIDATE_PROBES", "3"))
 VALIDATE_GAP = float(os.environ.get("VALIDATE_GAP", "2"))
 VALIDATE_CONCURRENCY = int(os.environ.get("VALIDATE_CONCURRENCY", "24"))
 VALIDATE_TOTAL_TIMEOUT = float(os.environ.get("VALIDATE_TOTAL_TIMEOUT", "480"))
-MAX_TRIES_PER_COUNTRY = int(os.environ.get("MAX_TRIES_PER_COUNTRY", "3"))
+MAX_TRIES_PER_COUNTRY = int(os.environ.get("MAX_TRIES_PER_COUNTRY", "6"))
 MIN_SPEED_MBPS = float(os.environ.get("MIN_SPEED_MBPS", "0.5"))
 
 # --- sources -----------------------------------------------------------------

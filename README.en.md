@@ -22,8 +22,10 @@ ready-to-use subscriptions.
 | 4 | **FULL white list** | Every alive server for white-list bypass | [`4-full-whitelist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/4-full-whitelist.txt) |
 | 5 | **FULL black list** | Every alive server for black-list bypass | [`5-full-blacklist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/5-full-blacklist.txt) |
 
-**BEST** — exactly one server per country: the fastest by measured throughput, lowest latency as a
-tie-breaker. **FULL** — all configs that passed the checks (sorted by country and speed).
+**BEST** — up to 3 servers per country: DPI-resistant transports (XHTTP, WS-TLS) are preferred,
+then throughput. Several servers per country act as fallbacks because different nodes get blocked
+on different carriers and regions, and the client picks a working one. **FULL** — all configs that
+passed the checks (sorted by country and speed).
 Up to 4000 configs per type are tested in a single run — this keeps the job inside the hourly window;
 FULL contains everything that passed the checks.
 
@@ -96,7 +98,8 @@ that block some configs which work fine from abroad. Therefore:
   `4-full-whitelist`;
 - the best servers pass a final **3-probe** check and must deliver at least 0.5 Mbit/s; unstable
   ones are dropped and replaced by the next server of that country;
-- when selecting, a small preference is given to DPI-resistant protocols (VLESS Reality, Hysteria2);
+- BEST keeps up to **3 servers per country** (different transports) so there is a fallback when a
+  specific node is blocked on your carrier;
 - for maximum accuracy you can run the test from Russia: a self-hosted runner + the `RUNNER_LABEL`
   repository variable.
 

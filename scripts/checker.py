@@ -43,25 +43,34 @@ class Result:
 
     @property
     def tech(self) -> int:
-        """Rough resistance to Russian DPI: higher is generally more robust."""
+        """Rough resistance to 2026 Russian DPI: higher is generally more robust.
+
+        TSPU increasingly detects VLESS Reality by traffic behaviour, so XHTTP
+        and TLS-over-WebSocket/CDN are preferred over plain Reality.
+        """
         if self.proxy.protocol == "vless":
             stream = self.proxy.outbound.get("streamSettings", {})
+            network = str(stream.get("network") or "tcp").lower()
             security = str(stream.get("security") or "").lower()
+            if network in ("xhttp", "splithttp"):
+                return 5
+            if network in ("ws", "httpupgrade") and security == "tls":
+                return 4
             if security == "reality":
                 return 3
             if security == "tls":
                 return 2
             return 1
         if self.proxy.protocol in ("hysteria2", "tuic"):
-            return 2
+            return 3
         if self.proxy.protocol == "trojan":
-            return 1
+            return 2
         return 0  # plain shadowsocks / vmess without TLS
 
     @property
     def score(self) -> float:
-        """Selection score: throughput plus a bonus for DPI-resistant protocols."""
-        return self.speed_mbps + 3.0 * self.tech
+        """Selection score: throughput plus a bonus for DPI-resistant transports."""
+        return self.speed_mbps + 2.0 * self.tech
 
     @property
     def rank(self) -> tuple[float, float]:
