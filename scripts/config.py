@@ -31,7 +31,7 @@ FETCH_TIMEOUT = float(os.environ.get("FETCH_TIMEOUT", "45"))
 # How many validated servers to keep per country in the "best" subscriptions.
 # More than one gives the client fallbacks when a single node is blocked on a
 # particular carrier/region.
-BEST_PER_COUNTRY = int(os.environ.get("BEST_PER_COUNTRY", "3"))
+BEST_PER_COUNTRY = int(os.environ.get("BEST_PER_COUNTRY", "4"))
 
 # --- final validation gate (applied to the "best" subscriptions) -------------
 # Each selected server is re-tested several times in a row; a config is kept

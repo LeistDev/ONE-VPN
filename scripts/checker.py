@@ -69,8 +69,13 @@ class Result:
 
     @property
     def score(self) -> float:
-        """Selection score: throughput plus a bonus for DPI-resistant transports."""
-        return self.speed_mbps + 2.0 * self.tech
+        """Selection score: measured throughput only.
+
+        Real-world feedback shows protocol choice does not predict liveness on
+        Russian carriers (vmess/ss/hysteria2 often work while some vless nodes
+        are blocked), so no protocol bias is applied.
+        """
+        return self.speed_mbps
 
     @property
     def rank(self) -> tuple[float, float]:
