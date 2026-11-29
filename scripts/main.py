@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import errno
+import hashlib
 import json
 import queue
 import socket
@@ -146,6 +147,67 @@ def build_verified(proxies: list, entries: dict) -> list:
         results.append(result)
     if expired:
         log(f"Verified RU configs expired (>{config.RU_VERIFIED_TTL_HOURS:g}h): {expired}")
+    return results
+
+
+def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: int) -> list:
+    """Pick a rotating set of likely white candidates the runner cannot reach.
+
+    Russian allowlist hosting is often unreachable from the GitHub runner, so a
+    failed runner probe does not mean the config is dead. Each run exposes a
+    small, scored, rotating subset for real-device testing instead of thousands
+    of unverified configs.
+    """
+    if limit <= 0:
+        return []
+    vkeys = {result.proxy.key for result in verified}
+    hosts = {result.proxy.host for result in verified}
+    prefixes = {
+        ".".join(result.proxy.host.split(".")[:3])
+        for result in verified
+        if result.proxy.host.count(".") == 3
+    }
+    snis = {whitelist.sni_of(result.proxy) for result in verified}
+    pending = [
+        proxy
+        for proxy in proxies
+        if proxy.wl_cidr and proxy.key not in alive_keys and proxy.key not in vkeys
+    ]
+
+    def score(proxy) -> int:
+        host = proxy.host
+        prefix = ".".join(host.split(".")[:3]) if host.count(".") == 3 else ""
+        value = 0
+        if host in hosts:
+            value += 4
+        elif prefix in prefixes:
+            value += 3
+        if whitelist.sni_of(proxy) in snis:
+            value += 3
+        if proxy.wl_sni:
+            value += 1
+        stream = proxy.outbound.get("streamSettings") or {}
+        if str(stream.get("security")).lower() in ("tls", "reality"):
+            value += 1
+        if str(stream.get("network") or "tcp").lower() in ("tcp", "raw", "ws", "grpc"):
+            value += 1
+        return value
+
+    hour = time.strftime("%Y%m%d%H")
+    pending.sort(
+        key=lambda proxy: (
+            -score(proxy),
+            hashlib.sha1(f"{proxy.key}{hour}".encode()).hexdigest(),
+        )
+    )
+    results = []
+    for proxy in pending[:limit]:
+        result = checker.Result(
+            proxy=proxy, ip="", country="ZZ", latency_ms=0.0, tcp_ms=None, speed_mbps=0.0
+        )
+        result.custom_name = "🆕 LTE  📶"
+        result.explore = True
+        results.append(result)
     return results
 
 
@@ -409,6 +471,18 @@ def main() -> int:
     ]
     log(f"Black: {len(all_black)} alive | White: {len(all_white)} alive")
 
+    alive_keys = {r.proxy.key for r in all_white}
+    explore = build_explore(proxies, verified, alive_keys, config.WHITE_EXPLORE_PER_RUN)
+    if explore:
+        log(f"White explore candidates (rotating, unverified): {len(explore)}")
+
+    def merge_special(base: list) -> list:
+        special = [*verified, *explore]
+        if not special:
+            return base
+        keys = {r.proxy.key for r in special}
+        return [*special, *(r for r in base if r.proxy.key not in keys)]
+
     log(
         f"Final validation: {config.VALIDATE_PROBES} probes, "
         f"up to {config.BEST_PER_COUNTRY} servers/country (extended), "
@@ -445,7 +519,7 @@ def main() -> int:
         return sorted(
             items,
             key=lambda r: (
-                0 if getattr(r, "verified", False) else 1,
+                0 if getattr(r, "verified", False) else 1 if getattr(r, "explore", False) else 2,
                 builder.country_label(r.country).lower(),
             ),
         )
@@ -473,7 +547,7 @@ def main() -> int:
         "1-best-all": (mixed, False),
         "2-best-blacklist": ([(r, "black") for r in sort_countries(best_black)], False),
         "3-best-whitelist": ([(r, "white") for r in sort_countries(best_white)], False),
-        "4-full-whitelist": ([(r, "white") for r in sort_countries(merge_verified(all_white))], True),
+        "4-full-whitelist": ([(r, "white") for r in sort_countries(merge_special(best_white_ext))], True),
         "5-full-blacklist": ([(r, "black") for r in sort_countries(all_black)], True),
         "6-best-all-extended": (extended, True),
     }
@@ -557,6 +631,7 @@ def main() -> int:
             "active": len(verified),
             "ttl_hours": config.RU_VERIFIED_TTL_HOURS,
         },
+        "explore": len(explore),
         "sources_paused": paused,
         "whitelist": {
             "total": len(white_proxies),

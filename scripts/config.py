@@ -76,6 +76,10 @@ SOURCES_STATE_FILE = DATA_DIR / "sources_state.json"
 # A config confirmed from a real RU allowlist connection is only trusted for a
 # short time: free servers rotate every few hours.
 RU_VERIFIED_TTL_HOURS = float(os.environ.get("RU_VERIFIED_TTL_HOURS", "3"))
+# How many fresh, not-yet-confirmed white candidates to rotate into the full
+# white list each run for real-device testing. Keeps the list small and changing
+# instead of dumping thousands of unverified configs.
+WHITE_EXPLORE_PER_RUN = int(os.environ.get("WHITE_EXPLORE_PER_RUN", "20"))
 
 # --- sources -----------------------------------------------------------------
 # Each source is tagged as black-list or white-list. `fallbacks` are tried when

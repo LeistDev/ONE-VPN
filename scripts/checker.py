@@ -44,6 +44,7 @@ class Result:
     # entries bypass the runner's liveness gate and are shown first.
     custom_name: str = ""
     verified: bool = False
+    explore: bool = False
 
     @property
     def tech(self) -> int:

@@ -85,7 +85,7 @@ def render(entries: list[tuple[Result, str]], title: str, unique_names: bool) ->
     ordered = sorted(
         entries,
         key=lambda item: (
-            0 if getattr(item[0], "verified", False) else 1,
+            0 if getattr(item[0], "verified", False) else 1 if getattr(item[0], "explore", False) else 2,
             _country_order(item[0].country),
             item[1],
             -item[0].speed_mbps,
