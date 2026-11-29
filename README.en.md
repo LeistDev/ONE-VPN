@@ -142,6 +142,9 @@ Configs are collected from open repositories and public subscriptions:
 - `FLAT447/v2ray-lists` — BLACK_FULL / WHITE_FULL;
 - `aneek0/goida-vpn-configs` — goida mirrors;
 - `whoahaow/rjsxrd` — bypass-all.
+- New white-list sources (verified 2026-11-29): `pie-with-jam/PulseProxy` (file 30),
+  `coloramamoe/vless-parser`, `wlunlocker/vpn-configs`, `zieng2/wl`, `Diversan313/apex-parser`,
+  `indelingDanil/MyAppVPN-subs` (mobile). They add ~500 CIDR-valid configs on top of the previous set.
 
 The full list, including fallback URLs, lives in [`scripts/config.py`](scripts/config.py).
 Direct GitHub raw fallbacks are configured for links that go through a translation proxy.

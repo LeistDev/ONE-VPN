@@ -125,6 +125,51 @@ SOURCES: list[dict] = [
         "url": "https://github.com/aneek0/goida-vpn-configs/raw/refs/heads/main/githubmirror/26.txt",
         "fallbacks": [],
     },
+    # --- new white-list sources (verified 2026-11-29) -----------------------
+    {
+        "id": "pulseproxy-white",
+        "type": "white",
+        "url": "https://raw.githubusercontent.com/pie-with-jam/PulseProxy/main/githubmirror/30.txt",
+        "fallbacks": [],
+    },
+    {
+        "id": "coloramamoe-white",
+        "type": "white",
+        "url": "https://raw.githubusercontent.com/coloramamoe/vless-parser/main/githubmirror/whitelist-vless.txt",
+        "fallbacks": [
+            "https://raw.githubusercontent.com/coloramamoe/vless-parser/main/githubmirror/ru-sni-best-vless.txt",
+        ],
+    },
+    {
+        "id": "wlunlocker-white",
+        "type": "white",
+        "url": "https://raw.githubusercontent.com/wlunlocker/vpn-configs/main/whitelist_all.txt",
+        "fallbacks": [
+            "https://raw.githubusercontent.com/wlunlocker/vpn-configs/main/whitelist_cidr1_ru.txt",
+        ],
+    },
+    {
+        "id": "zieng2-white",
+        "type": "white",
+        "url": "https://raw.githubusercontent.com/zieng2/wl/main/vless_universal.txt",
+        "fallbacks": [
+            "https://raw.githubusercontent.com/zieng2/wl/main/vless_lite.txt",
+        ],
+    },
+    {
+        "id": "apex-white",
+        "type": "white",
+        "url": "https://raw.githubusercontent.com/Diversan313/apex-parser/main/subs/main/alive_plain_bs.txt",
+        "fallbacks": [],
+    },
+    {
+        "id": "myappvpn-mobile",
+        "type": "white",
+        "url": "https://raw.githubusercontent.com/indelingDanil/MyAppVPN-subs/output/mobile.txt",
+        "fallbacks": [
+            "https://cdn.jsdelivr.net/gh/indelingDanil/MyAppVPN-subs@output/mobile.txt",
+        ],
+    },
 ]
 
 # Comma-separated source ids to skip without editing the source list, e.g.

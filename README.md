@@ -140,6 +140,9 @@ Workflow запускается **каждую час** (`cron: 0 * * * *`). П�
 - `FLAT447/v2ray-lists` — BLACK_FULL / WHITE_FULL;
 - `aneek0/goida-vpn-configs` — зеркала goida;
 - `whoahaow/rjsxrd` — bypass-all.
+- Новые white-list источники (проверены 29.11.2026): `pie-with-jam/PulseProxy` (файл 30),
+  `coloramamoe/vless-parser`, `wlunlocker/vpn-configs`, `zieng2/wl`, `Diversan313/apex-parser`,
+  `indelingDanil/MyAppVPN-subs` (mobile). Они дают ~500 CIDR-валидных конфигов сверх прежних.
 
 Полный список, включая резервные URL, находится в [`scripts/config.py`](scripts/config.py).
 Для ссылок через прокси-переводчик настроены прямые резервные адреса GitHub.
