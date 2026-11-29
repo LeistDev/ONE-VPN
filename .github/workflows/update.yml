@@ -66,6 +66,7 @@ jobs:
           TCP_CONCURRENCY: "400"
           PRECHECK_TOTAL_TIMEOUT: "240"
           MAX_TESTS_PER_TYPE: "4000"
+          MIN_TESTS_PER_SOURCE: "40"
           WHITELIST_GATE: "1"
           DISABLED_SOURCES: ${{ vars.DISABLED_SOURCES }}
           VALIDATE_PROBES: "2"

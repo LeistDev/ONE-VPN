@@ -26,6 +26,10 @@ PORT_BASE = int(os.environ.get("PORT_BASE", "23000"))
 
 # Safety caps so a single workflow run always fits inside the hourly window.
 MAX_TESTS_PER_TYPE = int(os.environ.get("MAX_TESTS_PER_TYPE", "4000"))
+# Guarantee each source at least this many candidates in the test budget so a
+# single huge list cannot starve the others; the rest of the budget is spent on
+# the globally best (lowest-latency) candidates.
+MIN_TESTS_PER_SOURCE = int(os.environ.get("MIN_TESTS_PER_SOURCE", "40"))
 FETCH_TIMEOUT = float(os.environ.get("FETCH_TIMEOUT", "45"))
 
 # --- white-list static gate --------------------------------------------------

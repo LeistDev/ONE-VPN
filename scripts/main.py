@@ -5,7 +5,6 @@ import argparse
 import asyncio
 import errno
 import json
-import math
 import queue
 import socket
 import sys
@@ -101,12 +100,12 @@ def tcp_check_all(proxies: list) -> tuple[dict, set]:
 
 
 def budget(pool: list, cap: int, key) -> list:
-    """Trim a candidate pool to ``cap`` while keeping every source represented.
+    """Trim a candidate pool to ``cap`` without starving any single source.
 
-    One huge source must not swallow the whole test budget, so each source gets
-    a share proportional to ``sqrt(size)`` (small sources are guaranteed a slot,
-    big ones still get more), and any leftover budget is filled with the
-    globally highest-quality candidates.
+    Every source is guaranteed up to ``MIN_TESTS_PER_SOURCE`` of its best
+    candidates; the remaining budget is filled with the globally best (lowest
+    latency) configs. This stops one huge list from swallowing the whole limit
+    while still preferring configs that are most likely to be alive.
     """
     ordered = sorted(pool, key=key)
     if len(ordered) <= cap:
@@ -114,12 +113,10 @@ def budget(pool: list, cap: int, key) -> list:
     groups: dict[str, list] = {}
     for proxy in ordered:
         groups.setdefault(proxy.source_id, []).append(proxy)
-    weights = {sid: math.sqrt(len(items)) for sid, items in groups.items()}
-    total = sum(weights.values()) or 1.0
+    floor = min(config.MIN_TESTS_PER_SOURCE, max(1, cap // len(groups)))
     chosen: dict[str, object] = {}
-    for sid, items in groups.items():
-        quota = max(1, int(cap * weights[sid] / total))
-        for proxy in items[:quota]:
+    for items in groups.values():
+        for proxy in items[:floor]:
             chosen.setdefault(proxy.key, proxy)
     if len(chosen) < cap:
         for proxy in ordered:
