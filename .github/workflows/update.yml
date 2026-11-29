@@ -11,6 +11,8 @@ name: Update VPN subscriptions
 on:
   schedule:
     - cron: "0 * * * *"
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -22,6 +24,8 @@ concurrency:
 
 jobs:
   update:
+    # Never re-run for commits made by the bot itself (guards against loops).
+    if: ${{ github.actor != 'github-actions[bot]' }}
     # Optional: set the repository variable RUNNER_LABEL to a self-hosted Linux
     # runner label. A runner located in Russia gives the most realistic
     # black/white-list results; the default hosted runner works without setup.
