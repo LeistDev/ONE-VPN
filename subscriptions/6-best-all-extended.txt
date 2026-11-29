@@ -1,0 +1,3 @@
+# profile-title: ⚡️📶 ONE-VPN • BEST EXTENDED
+# profile-update-interval: 1
+# This file is generated automatically by the hourly GitHub Actions workflow.

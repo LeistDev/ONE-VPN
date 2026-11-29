@@ -99,7 +99,7 @@ def tcp_check_all(proxies: list) -> tuple[dict, set]:
     return latency, dead
 
 
-def select_validated(results: list, ports: queue.Queue, concurrency: int) -> list:
+def select_validated(results: list, ports: queue.Queue, concurrency: int, per_country: int) -> list:
     """Re-test the best candidate of every country several times.
 
     For each country the candidates are tried in quality order (DPI-resistant
@@ -117,7 +117,7 @@ def select_validated(results: list, ports: queue.Queue, concurrency: int) -> lis
 
     deadline = time.time() + config.VALIDATE_TOTAL_TIMEOUT
     countries = list(grouped.keys())
-    per_country = max(1, config.BEST_PER_COUNTRY)
+    per_country = max(1, per_country)
 
     def work(country: str) -> list:
         selected = []
@@ -251,42 +251,59 @@ def main() -> int:
 
     log(
         f"Final validation: {config.VALIDATE_PROBES} probes, "
-        f"min {config.MIN_SPEED_MBPS} Mbit/s, up to {config.BEST_PER_COUNTRY} servers/country"
+        f"up to {config.BEST_PER_COUNTRY} servers/country (extended), "
+        f"{config.BEST_COMPACT_PER_COUNTRY} (compact)"
     )
-    best_black = select_validated(all_black, ports, config.VALIDATE_CONCURRENCY)
-    best_white = select_validated(all_white, ports, config.VALIDATE_CONCURRENCY)
+    best_black_ext = select_validated(
+        all_black, ports, config.VALIDATE_CONCURRENCY, config.BEST_PER_COUNTRY
+    )
+    best_white_ext = select_validated(
+        all_white, ports, config.VALIDATE_CONCURRENCY, config.BEST_PER_COUNTRY
+    )
 
-    if not best_black and all_black:
+    if not best_black_ext and all_black:
         log("  no black configs passed the gate, falling back to single-probe best")
-        best_black = builder.best_per_country(all_black)
-    if not best_white and all_white:
+        best_black_ext = builder.best_per_country(all_black)
+    if not best_white_ext and all_white:
         log("  no white configs passed the gate, falling back to single-probe best")
-        best_white = builder.best_per_country(all_white)
+        best_white_ext = builder.best_per_country(all_white)
+
+    best_black = builder.top_per_country(best_black_ext, config.BEST_COMPACT_PER_COUNTRY)
+    best_white = builder.top_per_country(best_white_ext, config.BEST_COMPACT_PER_COUNTRY)
 
     log(
-        f"Validated black: {len(best_black)} servers / {len({r.country for r in best_black})} countries "
-        f"| white: {len(best_white)} servers / {len({r.country for r in best_white})} countries"
+        f"Validated black: {len(best_black_ext)} extended / {len(best_black)} compact "
+        f"| white: {len(best_white_ext)} extended / {len(best_white)} compact"
     )
 
     def sort_countries(items):
         return sorted(items, key=lambda r: builder.country_label(r.country).lower())
 
-    mixed: list[tuple[checker.Result, str]] = []
-    seen_keys: set[str] = set()
-    for result in sort_countries(best_black):
-        mixed.append((result, "black"))
-        seen_keys.add(result.proxy.key)
-    for result in sort_countries(best_white):
-        if result.proxy.key in seen_keys:
-            continue
-        mixed.append((result, "white"))
+    def combine(black_list, white_list):
+        combined: list[tuple[checker.Result, str]] = []
+        seen: set[str] = set()
+        for result in sort_countries(black_list):
+            if result.proxy.key in seen:
+                continue
+            combined.append((result, "black"))
+            seen.add(result.proxy.key)
+        for result in sort_countries(white_list):
+            if result.proxy.key in seen:
+                continue
+            combined.append((result, "white"))
+            seen.add(result.proxy.key)
+        return combined
+
+    mixed = combine(best_black, best_white)
+    extended = combine(best_black_ext, best_white_ext)
 
     entries = {
-        "1-best-all": (mixed, True),
-        "2-best-blacklist": ([(r, "black") for r in sort_countries(best_black)], True),
-        "3-best-whitelist": ([(r, "white") for r in sort_countries(best_white)], True),
+        "1-best-all": (mixed, False),
+        "2-best-blacklist": ([(r, "black") for r in sort_countries(best_black)], False),
+        "3-best-whitelist": ([(r, "white") for r in sort_countries(best_white)], False),
         "4-full-whitelist": ([(r, "white") for r in sort_countries(all_white)], True),
         "5-full-blacklist": ([(r, "black") for r in sort_countries(all_black)], True),
+        "6-best-all-extended": (extended, True),
     }
 
     # 5. render + write ------------------------------------------------------
@@ -334,11 +351,12 @@ def main() -> int:
             "black": dict(Counter(r.country for r in all_black).most_common()),
             "white": dict(Counter(r.country for r in all_white).most_common()),
         },
-        "validated": {"black": len(best_black), "white": len(best_white)},
+        "validated": {"black": len(best_black_ext), "white": len(best_white_ext)},
         "validated_countries": {
-            "black": len({r.country for r in best_black}),
-            "white": len({r.country for r in best_white}),
+            "black": len({r.country for r in best_black_ext}),
+            "white": len({r.country for r in best_white_ext}),
         },
+        "compact": {"black": len(best_black), "white": len(best_white)},
         "subscriptions": written,
         "skipped": skipped,
         "errors": errors,

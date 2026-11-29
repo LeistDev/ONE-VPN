@@ -59,6 +59,18 @@ def best_per_country(results: list[Result]) -> list[Result]:
     return list(best.values())
 
 
+def top_per_country(results: list[Result], limit: int = 1) -> list[Result]:
+    """Keep the first `limit` results of each country (results are pre-sorted)."""
+    kept: list[Result] = []
+    seen: Counter[str] = Counter()
+    for result in results:
+        if seen[result.country] >= limit:
+            continue
+        seen[result.country] += 1
+        kept.append(result)
+    return kept
+
+
 def render(entries: list[tuple[Result, str]], title: str, unique_names: bool) -> str:
     """Render a subscription. Each entry is (result, kind) with kind black/white."""
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
