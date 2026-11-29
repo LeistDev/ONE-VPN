@@ -1,17 +1,7 @@
 {
  "_comment": "Configs confirmed working from a real RU mobile connection in allowlist mode.",
- "updated": "2026-11-29T20:15:00+03:00",
+ "updated": "2026-11-29T18:41:40+00:00",
  "configs": [
-  {
-   "key": "b3b6b3ce65a8f532b52e6d4138ecd8163d3b2099",
-   "country": "ZZ",
-   "name": "✅ LTE Dual  📶",
-   "url": "vless://f656c4b9-54dc-44cc-a142-e242ce687e56@78.159.250.83:443?flow=xtls-rprx-vision&security=tls&sni=dualarrow.net&alpn=http%2F1.1&fp=firefox#37.%20VLESS%20%7C%20SNI%3A%20dualarrow.net%20%7C%20CIDR%3A%20%3F%20%7C%20TG%3A%20%40wlrustg",
-   "host": "78.159.250.83",
-   "port": 443,
-   "sni": "dualarrow.net",
-   "confirmed": "2026-11-29T20:15:00+03:00"
-  },
   {
    "key": "78e932a10600723c8a2551f1e266866a962fdd74",
    "country": "NL",
@@ -20,17 +10,7 @@
    "host": "185.86.147.172",
    "port": 31652,
    "sni": "mob.trust.rumost.top",
-   "confirmed": "2026-11-29T20:15:00+03:00"
-  },
-  {
-   "key": "9a1a4ee9f781db66385e2c08ce0ae0d71b214da8",
-   "country": "NL",
-   "name": "✅ LTE Anycast  📶",
-   "url": "vless://9c4c44fc-e7d6-4d76-a90e-2142b8cf8485@185.86.147.172:31652?security=reality&flow=xtls-rprx-vision&pbk=8MkfzciBLCNthnZCV2kGxZqXwbWx3xL95XWnHF3fKRs&sid=893c7d482c2d1ac0&sni=mob.trust.rumost.top&fp=edge#%F0%9F%8C%90%20Anycast-IP%20%7C%20%F0%9F%87%A7%F0%9F%87%AA%20%F0%9F%87%B3%F0%9F%87%B1%20%7C%20%5B%2ACIDR%5D%20VK",
-   "host": "185.86.147.172",
-   "port": 31652,
-   "sni": "mob.trust.rumost.top",
-   "confirmed": "2026-11-29T20:15:00+03:00"
+   "confirmed": "2026-11-29T18:41:40+00:00"
   },
   {
    "key": "02cd7a6a609322f21cda5c5fac5641def66de78c",
@@ -40,27 +20,37 @@
    "host": "185.86.147.172",
    "port": 31652,
    "sni": "mob.trust.rumost.top",
-   "confirmed": "2026-11-29T20:15:00+03:00"
+   "confirmed": "2026-11-29T18:41:40+00:00"
   },
   {
-   "key": "1d8f24d0a80b00d96baf34275731185cf690e539",
-   "country": "NL",
-   "name": "✅ LTE Anycast  📶",
-   "url": "vless://9c4c44fc-e7d6-4d76-a90e-2142b8cf8485@185.86.147.172:31652?security=reality&flow=xtls-rprx-vision&pbk=8MkfzciBLCNthnZCV2kGxZqXwbWx3xL95XWnHF3fKRs&sid=893c7d482c2d1ac0&sni=mob.trust.rumost.top&fp=qq#%F0%9F%8C%90%20Anycast-IP%20%7C%20%F0%9F%87%A7%F0%9F%87%AA%20%F0%9F%87%B3%F0%9F%87%B1%20%7C%20%5B%2ACIDR%5D%20VK",
-   "host": "185.86.147.172",
-   "port": 31652,
-   "sni": "mob.trust.rumost.top",
-   "confirmed": "2026-11-29T20:15:00+03:00"
-  },
-  {
-   "key": "0dd7950987b92af3a7d4afb4f934c6040afd4cff",
+   "key": "8767921323c991c8a595d47e3e384919b31b1121",
    "country": "RU",
    "name": "✅ LTE VK  📶",
-   "url": "vless://37af0181-5598-4aad-a040-d926bcb65757@78.159.240.11:445?encryption=none&fp=firefox&mode=gun&pbk=VHWmCkZwC5XE-ctv0p8BinjoIx4SWgJUIsZPrhNf6TA&security=reality&serviceName=grpc&sni=passport.yandex.ru&type=grpc#%F0%9F%87%B7%F0%9F%87%BA%20VK%20%E2%80%94%20%231",
+   "url": "vless://37af0181-5598-4aad-a040-d926bcb65757@78.159.240.11:445?encryption=none&mode=gun&pbk=VHWmCkZwC5XE-ctv0p8BinjoIx4SWgJUIsZPrhNf6TA&security=reality&serviceName=grpc&sni=passport.yandex.ru&spx=%2Fv%2F7zpcygyz3dulk&type=grpc&fp=random#AetrisVPN White list ┃ ✅ SNI: passport.yandex.ru ┃ 🇷🇺 Россия%20t.me%2Frjsxrd",
    "host": "78.159.240.11",
    "port": 445,
    "sni": "passport.yandex.ru",
-   "confirmed": "2026-11-29T20:15:00+03:00"
+   "confirmed": "2026-11-29T18:41:40+00:00"
+  },
+  {
+   "key": "3ce61c9e2eba2e8a37022cd527d6be481ea5e91c",
+   "country": "RU",
+   "name": "✅ LTE VK  📶",
+   "url": "vless://37af0181-5598-4aad-a040-d926bcb65757@78.159.240.11:445?encryption=none&mode=gun&pbk=VHWmCkZwC5XE-ctv0p8BinjoIx4SWgJUIsZPrhNf6TA&security=reality&serviceName=grpc&sni=passport.yandex.ru&spx=%2Fv%2F7zpgq7humsv6y&type=grpc&fp=random#AetrisVPN White list ┃ ✅ SNI: passport.yandex.ru ┃ 🇷🇺 Россия%20t.me%2Frjsxrd",
+   "host": "78.159.240.11",
+   "port": 445,
+   "sni": "passport.yandex.ru",
+   "confirmed": "2026-11-29T18:41:40+00:00"
+  },
+  {
+   "key": "5fd5b9334165a2a4b6b13bd411cb225c6e889bae",
+   "country": "RU",
+   "name": "✅ LTE VK  📶",
+   "url": "vless://37af0181-5598-4aad-a040-d926bcb65757@78.159.240.11:445?encryption=none&mode=gun&pbk=VHWmCkZwC5XE-ctv0p8BinjoIx4SWgJUIsZPrhNf6TA&security=reality&serviceName=grpc&sni=passport.yandex.ru&spx=%2Fv%2F7zpgq7humsv6y&type=grpc&fp=ios#AetrisVPN White list ┃ ✅ SNI: passport.yandex.ru ┃ 🇷🇺 Россия%20t.me%2Frjsxrd",
+   "host": "78.159.240.11",
+   "port": 445,
+   "sni": "passport.yandex.ru",
+   "confirmed": "2026-11-29T18:41:40+00:00"
   },
   {
    "key": "cf128b45d286f0c35fc5ddfd79c10a00638279fd",
@@ -70,7 +60,87 @@
    "host": "78.159.240.11",
    "port": 445,
    "sni": "passport.yandex.ru",
-   "confirmed": "2026-11-29T20:15:00+03:00"
+   "confirmed": "2026-11-29T18:41:40+00:00"
+  },
+  {
+   "key": "c73a0b622ef508081203ef02e8ea1258d4a5dc0f",
+   "country": "RU",
+   "name": "✅ LTE VK  📶",
+   "url": "vless://37af0181-5598-4aad-a040-d926bcb65757@78.159.240.11:445?encryption=none&mode=gun&pbk=VHWmCkZwC5XE-ctv0p8BinjoIx4SWgJUIsZPrhNf6TA&security=reality&serviceName=grpc&sni=passport.yandex.ru&spx=%2Fv%2F7zpcygyz3dulk&type=grpc&fp=safari#AetrisVPN White list ┃ ✅ SNI: passport.yandex.ru ┃ 🇷🇺 Россия%20t.me%2Frjsxrd",
+   "host": "78.159.240.11",
+   "port": 445,
+   "sni": "passport.yandex.ru",
+   "confirmed": "2026-11-29T18:41:40+00:00"
+  },
+  {
+   "key": "f88938c219366fb0271263496bff4ed561af5b8e",
+   "country": "RU",
+   "name": "✅ LTE VK  📶",
+   "url": "vless://37af0181-5598-4aad-a040-d926bcb65757@78.159.240.11:445?encryption=none&pbk=VHWmCkZwC5XE-ctv0p8BinjoIx4SWgJUIsZPrhNf6TA&security=reality&serviceName=grpc&sni=passport.yandex.ru&type=grpc&fp=safari#AetrisVPN White list ┃ ✅ SNI: passport.yandex.ru ┃ 🇷🇺 Россия%20t.me%2Frjsxrd",
+   "host": "78.159.240.11",
+   "port": 445,
+   "sni": "passport.yandex.ru",
+   "confirmed": "2026-11-29T18:41:40+00:00"
+  },
+  {
+   "key": "c0221609ac39c30a5d96817cab89c1335332cb90",
+   "country": "RU",
+   "name": "✅ LTE VK  📶",
+   "url": "vless://37af0181-5598-4aad-a040-d926bcb65757@78.159.240.11:445?encryption=none&fp=firefox&mode=gun&pbk=VHWmCkZwC5XE-ctv0p8BinjoIx4SWgJUIsZPrhNf6TA&security=reality&serviceName=grpc&sni=passport.yandex.ru&spx=%2Fv%2F7zpgq7humsv6y&type=grpc#AetrisVPN White list ┃ ✅ SNI: passport.yandex.ru ┃ 🇷🇺 Россия%20t.me%2Frjsxrd",
+   "host": "78.159.240.11",
+   "port": 445,
+   "sni": "passport.yandex.ru",
+   "confirmed": "2026-11-29T18:41:40+00:00"
+  },
+  {
+   "key": "d91a908755f00f8e6e3fb560dc4188facabe24f4",
+   "country": "RU",
+   "name": "✅ LTE VK  📶",
+   "url": "vless://37af0181-5598-4aad-a040-d926bcb65757@78.159.240.11:445?encryption=none&mode=gun&pbk=VHWmCkZwC5XE-ctv0p8BinjoIx4SWgJUIsZPrhNf6TA&security=reality&serviceName=grpc&sni=passport.yandex.ru&spx=%2Fv%2F7zpcygyz3dulk&type=grpc&fp=firefox#AetrisVPN White list ┃ ✅ SNI: passport.yandex.ru ┃ 🇷🇺 Россия%20t.me%2Frjsxrd",
+   "host": "78.159.240.11",
+   "port": 445,
+   "sni": "passport.yandex.ru",
+   "confirmed": "2026-11-29T18:41:40+00:00"
+  },
+  {
+   "key": "7f6222314b557597217478d281585dffcc98b631",
+   "country": "RU",
+   "name": "✅ LTE VK  📶",
+   "url": "vless://37af0181-5598-4aad-a040-d926bcb65757@78.159.240.11:445?encryption=none&fp=ios&mode=gun&pbk=VHWmCkZwC5XE-ctv0p8BinjoIx4SWgJUIsZPrhNf6TA&security=reality&serviceName=grpc&sni=passport.yandex.ru&type=grpc#%F0%9F%87%B7%F0%9F%87%BA%20VK%20%E2%80%94%20%232",
+   "host": "78.159.240.11",
+   "port": 445,
+   "sni": "passport.yandex.ru",
+   "confirmed": "2026-11-29T18:41:40+00:00"
+  },
+  {
+   "key": "536b91e3ee95e724947259ebf1f857f7854d463c",
+   "country": "RU",
+   "name": "✅ LTE VK  📶",
+   "url": "vless://37af0181-5598-4aad-a040-d926bcb65757@78.159.240.11:445?encryption=none&mode=gun&pbk=VHWmCkZwC5XE-ctv0p8BinjoIx4SWgJUIsZPrhNf6TA&security=reality&serviceName=grpc&sni=passport.yandex.ru&spx=%2Fv%2F7zpcygyz3dulk&type=grpc&fp=ios#AetrisVPN White list ┃ ✅ SNI: passport.yandex.ru ┃ 🇷🇺 Россия%20t.me%2Frjsxrd",
+   "host": "78.159.240.11",
+   "port": 445,
+   "sni": "passport.yandex.ru",
+   "confirmed": "2026-11-29T18:41:40+00:00"
+  },
+  {
+   "key": "0dd7950987b92af3a7d4afb4f934c6040afd4cff",
+   "country": "RU",
+   "name": "✅ LTE VK  📶",
+   "url": "vless://37af0181-5598-4aad-a040-d926bcb65757@78.159.240.11:445?encryption=none&fp=firefox&mode=gun&pbk=VHWmCkZwC5XE-ctv0p8BinjoIx4SWgJUIsZPrhNf6TA&security=reality&serviceName=grpc&sni=passport.yandex.ru&type=grpc#%F0%9F%87%B7%F0%9F%87%BA%20VK%20%E2%80%94%20%231",
+   "host": "78.159.240.11",
+   "port": 445,
+   "sni": "passport.yandex.ru",
+   "confirmed": "2026-11-29T18:41:40+00:00"
+  },
+  {
+   "key": "7371ea82903e21a3f7ecc4b0f551d6a97d73eeb4",
+   "country": "RU",
+   "name": "✅ LTE VK  📶",
+   "url": "vless://37af0181-5598-4aad-a040-d926bcb65757@78.159.240.11:445?encryption=none&mode=gun&pbk=VHWmCkZwC5XE-ctv0p8BinjoIx4SWgJUIsZPrhNf6TA&security=reality&serviceName=grpc&sni=passport.yandex.ru&spx=%2Fv%2F7zpgq7humsv6y&type=grpc&fp=safari#AetrisVPN White list ┃ ✅ SNI: passport.yandex.ru ┃ 🇷🇺 Россия%20t.me%2Frjsxrd",
+   "host": "78.159.240.11",
+   "port": 445,
+   "sni": "passport.yandex.ru",
+   "confirmed": "2026-11-29T18:41:40+00:00"
   },
   {
    "key": "31dbd7879144771e0affe960418859cf5b985db2",
@@ -80,7 +150,17 @@
    "host": "78.159.240.11",
    "port": 445,
    "sni": "passport.yandex.ru",
-   "confirmed": "2026-11-29T20:15:00+03:00"
+   "confirmed": "2026-11-29T18:41:40+00:00"
+  },
+  {
+   "key": "b3b6b3ce65a8f532b52e6d4138ecd8163d3b2099",
+   "country": "ZZ",
+   "name": "✅ LTE Dual  📶",
+   "url": "vless://f656c4b9-54dc-44cc-a142-e242ce687e56@78.159.250.83:443?flow=xtls-rprx-vision&security=tls&sni=dualarrow.net&alpn=http%2F1.1&fp=firefox#37.%20VLESS%20%7C%20SNI%3A%20dualarrow.net%20%7C%20CIDR%3A%20%3F%20%7C%20TG%3A%20%40wlrustg",
+   "host": "78.159.250.83",
+   "port": 443,
+   "sni": "dualarrow.net",
+   "confirmed": "2026-11-29T18:41:40+00:00"
   }
  ]
 }

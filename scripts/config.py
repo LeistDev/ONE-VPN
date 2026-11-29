@@ -42,6 +42,10 @@ WHITELIST_GATE = os.environ.get("WHITELIST_GATE", "1") == "1"
 # particular carrier/region.
 BEST_PER_COUNTRY = int(os.environ.get("BEST_PER_COUNTRY", "12"))  # extended list
 BEST_COMPACT_PER_COUNTRY = int(os.environ.get("BEST_COMPACT_PER_COUNTRY", "1"))
+# 1-best-all: lead with confirmed white, cap repeats per endpoint, fewer black.
+BEST_ALL_WHITE_LIMIT = int(os.environ.get("BEST_ALL_WHITE_LIMIT", "12"))
+BEST_ALL_WHITE_PER_ENDPOINT = int(os.environ.get("BEST_ALL_WHITE_PER_ENDPOINT", "5"))
+BEST_ALL_BLACK_LIMIT = int(os.environ.get("BEST_ALL_BLACK_LIMIT", "5"))
 
 # --- final validation gate (applied to the "best" subscriptions) -------------
 # Each selected server is re-tested several times in a row; a config is kept

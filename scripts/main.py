@@ -211,6 +211,21 @@ def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: in
     return results
 
 
+def cap_endpoints(items: list, per_endpoint: int, limit: int) -> list:
+    """Take at most ``per_endpoint`` entries per host:port, up to ``limit``."""
+    counts: dict[tuple[str, int], int] = {}
+    out = []
+    for result in items:
+        endpoint = (result.proxy.host, result.proxy.port)
+        if counts.get(endpoint, 0) >= per_endpoint:
+            continue
+        counts[endpoint] = counts.get(endpoint, 0) + 1
+        out.append(result)
+        if len(out) >= limit:
+            break
+    return out
+
+
 def budget(pool: list, cap: int, key) -> list:
     """Trim a candidate pool to ``cap`` without starving any single source.
 
@@ -540,7 +555,15 @@ def main() -> int:
             seen.add(result.proxy.key)
         return combined
 
-    mixed = combine(best_black, best_white)
+    white_for_all = cap_endpoints(
+        best_white_ext, config.BEST_ALL_WHITE_PER_ENDPOINT, config.BEST_ALL_WHITE_LIMIT
+    )
+    black_for_all = sort_countries(builder.top_per_country(best_black_ext, 1))[
+        : config.BEST_ALL_BLACK_LIMIT
+    ]
+    mixed = [(result, "white") for result in white_for_all] + [
+        (result, "black") for result in black_for_all
+    ]
     extended = combine(best_black_ext, best_white_ext)
 
     entries = {
