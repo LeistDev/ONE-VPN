@@ -403,7 +403,9 @@ def split_subscription(text: str) -> list[str]:
 def rename(line: str, name: str) -> str:
     """Rewrite the display name of a share link, keeping everything else intact."""
     if line.lower().startswith("vmess://"):
-        body = line[len("vmess://") :].split("#", 1)[0]
+        # Some sources append a non-standard query (e.g. "?fp=chrome") after the
+        # base64 payload; strip it so the re-encoded link stays valid.
+        body = line[len("vmess://") :].split("#", 1)[0].split("?", 1)[0]
         try:
             data = json.loads(_b64decode(body).decode("utf-8", "replace"))
         except Exception:  # noqa: BLE001
