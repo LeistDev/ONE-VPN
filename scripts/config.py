@@ -108,12 +108,6 @@ SOURCES: list[dict] = [
         "fallbacks": [f"{IGARECK}/WHITE-CIDR-RU-all.txt"],
     },
     {
-        "id": "igareck-white-sni-all",
-        "type": "white",
-        "url": "https://translated.turbopages.org/proxy_u/de-de.ru.757dd1be-6b0be7be-e285a3a3-74722d776562/https/bitbucket.org/igareck/vpn-configs-for-russia/raw/main/WHITE-SNI-RU-all.txt",
-        "fallbacks": [f"{IGARECK}/WHITE-SNI-RU-all.txt"],
-    },
-    {
         "id": "whoahaow-bypass-all",
         "type": "white",
         "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-all.txt",
@@ -132,6 +126,14 @@ SOURCES: list[dict] = [
         "fallbacks": [],
     },
 ]
+
+# Comma-separated source ids to skip without editing the source list, e.g.
+# DISABLED_SOURCES=goida-black-25,barry-far-sub5
+DISABLED_SOURCES = {
+    item.strip()
+    for item in os.environ.get("DISABLED_SOURCES", "").split(",")
+    if item.strip()
+}
 
 # --- output subscriptions ----------------------------------------------------
 SUBSCRIPTIONS = {

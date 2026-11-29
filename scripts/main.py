@@ -363,21 +363,32 @@ def main() -> int:
         log(f"  write {name}.txt: {len(items)} configs")
 
     # 6. report --------------------------------------------------------------
+    best_ext = [*best_black_ext, *best_white_ext]
+    alive_by_source = Counter(r.proxy.source_id for r in results)
+    black_by_source = Counter(r.proxy.source_id for r in all_black)
+    white_by_source = Counter(r.proxy.source_id for r in all_white)
+    best_by_source = Counter(r.proxy.source_id for r in best_ext)
+    source_report = [
+        {
+            "id": s.id,
+            "type": s.type,
+            "url": s.url_used,
+            "links": s.links,
+            "parsed": s.parsed,
+            "unsupported": s.unsupported,
+            "alive": alive_by_source.get(s.id, 0),
+            "black": black_by_source.get(s.id, 0),
+            "white": white_by_source.get(s.id, 0),
+            "best": best_by_source.get(s.id, 0),
+        }
+        for s in stats
+    ]
+
     duration = round(time.time() - started, 1)
     report = {
         "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "duration_sec": duration,
-        "sources": [
-            {
-                "id": s.id,
-                "type": s.type,
-                "url": s.url_used,
-                "links": s.links,
-                "parsed": s.parsed,
-                "unsupported": s.unsupported,
-            }
-            for s in stats
-        ],
+        "sources": source_report,
         "counts": {
             "unique": len(proxies),
             "reachable": reachable_cfgs,

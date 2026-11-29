@@ -49,7 +49,11 @@ def _fetch_source(source: dict) -> tuple[dict, list[str], str | None]:
 
 def collect(types: set[str] | None = None) -> tuple[list[Proxy], list[SourceStat], list[str]]:
     """Download all sources in parallel and return unique proxies + stats."""
-    selected = [s for s in config.SOURCES if types is None or s["type"] in types]
+    selected = [
+        s
+        for s in config.SOURCES
+        if s["id"] not in config.DISABLED_SOURCES and (types is None or s["type"] in types)
+    ]
 
     raw: list[tuple[dict, list[str], str | None]] = []
     errors: list[str] = []

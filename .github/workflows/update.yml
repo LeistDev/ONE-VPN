@@ -67,6 +67,7 @@ jobs:
           PRECHECK_TOTAL_TIMEOUT: "240"
           MAX_TESTS_PER_TYPE: "4000"
           WHITELIST_GATE: "1"
+          DISABLED_SOURCES: ${{ vars.DISABLED_SOURCES }}
           VALIDATE_PROBES: "2"
           VALIDATE_CONCURRENCY: "24"
           MIN_SPEED_MBPS: "0"
