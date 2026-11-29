@@ -47,6 +47,10 @@ VALIDATE_GAP = float(os.environ.get("VALIDATE_GAP", "2"))
 VALIDATE_CONCURRENCY = int(os.environ.get("VALIDATE_CONCURRENCY", "24"))
 VALIDATE_TOTAL_TIMEOUT = float(os.environ.get("VALIDATE_TOTAL_TIMEOUT", "480"))
 MAX_TRIES_PER_COUNTRY = int(os.environ.get("MAX_TRIES_PER_COUNTRY", "18"))
+# A single physical endpoint (host:port) often appears in many sources with
+# different UUIDs/SNIs. Cap how many times the same endpoint can occupy slots in
+# a per-country list so one server cannot fill the whole country.
+MAX_PER_ENDPOINT = int(os.environ.get("MAX_PER_ENDPOINT", "2"))
 MIN_SPEED_MBPS = float(os.environ.get("MIN_SPEED_MBPS", "0"))
 
 # --- sources -----------------------------------------------------------------

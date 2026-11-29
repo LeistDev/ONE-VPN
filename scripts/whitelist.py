@@ -29,6 +29,10 @@ DOMAIN_SOURCES = [
     "https://raw.githubusercontent.com/hxehex/russia-mobile-internet-whitelist/main/whitelist.txt",
     "https://github.com/ancored/ru-mobile-whitelist/releases/latest/download/ru-mobile-whitelist-sni.txt",
 ]
+# Subnets removed from whitelists (stale entries); must be subtracted.
+EXCLUDE_SOURCES = [
+    "https://raw.githubusercontent.com/d010b/custom_geoip/main/whitelist_no_more",
+]
 
 
 def _download(url: str) -> str:
@@ -49,34 +53,42 @@ def _fetch_all(urls: list[str]) -> str:
     return "\n".join(parts)
 
 
+def _parse_intervals(text: str) -> list[tuple[int, int]]:
+    intervals: list[tuple[int, int]] = []
+    for line in text.splitlines():
+        line = line.split("#")[0].strip()
+        if not line:
+            continue
+        try:
+            network = ipaddress.ip_network(line, strict=False)
+        except ValueError:
+            continue
+        if network.version == 4:
+            intervals.append((int(network.network_address), int(network.broadcast_address)))
+    intervals.sort()
+    merged: list[tuple[int, int]] = []
+    for start, end in intervals:
+        if merged and start <= merged[-1][1] + 1:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    return merged
+
+
 class Matcher:
-    def __init__(self, intervals, ips, domains):
+    def __init__(self, intervals, ips, domains, excluded):
         self.intervals = intervals
         self.starts = [item[0] for item in intervals]
         self.ips = ips
         self.domains = domains
+        self.excluded = excluded
+        self.excluded_starts = [item[0] for item in excluded]
         self.ok = bool(intervals or ips)
 
     @classmethod
     def load(cls) -> "Matcher":
-        intervals: list[tuple[int, int]] = []
-        for line in _fetch_all(CIDR_SOURCES).splitlines():
-            line = line.split("#")[0].strip()
-            if not line:
-                continue
-            try:
-                network = ipaddress.ip_network(line, strict=False)
-            except ValueError:
-                continue
-            if network.version == 4:
-                intervals.append((int(network.network_address), int(network.broadcast_address)))
-        intervals.sort()
-        merged: list[tuple[int, int]] = []
-        for start, end in intervals:
-            if merged and start <= merged[-1][1] + 1:
-                merged[-1] = (merged[-1][0], max(merged[-1][1], end))
-            else:
-                merged.append((start, end))
+        intervals = _parse_intervals(_fetch_all(CIDR_SOURCES))
+        excluded = _parse_intervals(_fetch_all(EXCLUDE_SOURCES))
 
         ips: set[int] = set()
         for line in _fetch_all(IP_SOURCES).splitlines():
@@ -94,9 +106,17 @@ class Matcher:
             if line:
                 domains.add(line)
 
-        return cls(merged, ips, domains)
+        return cls(intervals, ips, domains, excluded)
+
+    def _is_excluded(self, ip_int: int) -> bool:
+        if not self.excluded_starts:
+            return False
+        index = bisect.bisect_right(self.excluded_starts, ip_int) - 1
+        return index >= 0 and ip_int <= self.excluded[index][1]
 
     def ip_ok(self, ip_int: int) -> bool:
+        if self._is_excluded(ip_int):
+            return False
         if ip_int in self.ips:
             return True
         index = bisect.bisect_right(self.starts, ip_int) - 1

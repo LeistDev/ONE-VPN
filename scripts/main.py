@@ -99,7 +99,13 @@ def tcp_check_all(proxies: list) -> tuple[dict, set]:
     return latency, dead
 
 
-def select_validated(results: list, ports: queue.Queue, concurrency: int, per_country: int) -> list:
+def select_validated(
+    results: list,
+    ports: queue.Queue,
+    concurrency: int,
+    per_country: int,
+    per_endpoint: int = 2,
+) -> list:
     """Re-test the best candidate of every country several times.
 
     For each country the candidates are tried in quality order (DPI-resistant
@@ -122,6 +128,7 @@ def select_validated(results: list, ports: queue.Queue, concurrency: int, per_co
     def work(country: str) -> list:
         selected = []
         tried = 0
+        endpoints: dict[tuple[str, int], int] = {}
         for candidate in grouped[country]:
             if len(selected) >= per_country:
                 break
@@ -129,6 +136,9 @@ def select_validated(results: list, ports: queue.Queue, concurrency: int, per_co
                 break
             if time.time() > deadline:
                 break
+            endpoint = (candidate.proxy.host, candidate.proxy.port)
+            if endpoints.get(endpoint, 0) >= per_endpoint:
+                continue
             tried += 1
             socks_port = ports.get()
             try:
@@ -146,6 +156,7 @@ def select_validated(results: list, ports: queue.Queue, concurrency: int, per_co
                 ports.put(socks_port)
             if validated is not None:
                 selected.append(validated)
+                endpoints[endpoint] = endpoints.get(endpoint, 0) + 1
         return selected
 
     kept: list = []
@@ -287,10 +298,10 @@ def main() -> int:
         f"{config.BEST_COMPACT_PER_COUNTRY} (compact)"
     )
     best_black_ext = select_validated(
-        all_black, ports, config.VALIDATE_CONCURRENCY, config.BEST_PER_COUNTRY
+        all_black, ports, config.VALIDATE_CONCURRENCY, config.BEST_PER_COUNTRY, config.MAX_PER_ENDPOINT
     )
     best_white_ext = select_validated(
-        all_white, ports, config.VALIDATE_CONCURRENCY, config.BEST_PER_COUNTRY
+        all_white, ports, config.VALIDATE_CONCURRENCY, config.BEST_PER_COUNTRY, config.MAX_PER_ENDPOINT
     )
 
     if not best_black_ext and all_black:
