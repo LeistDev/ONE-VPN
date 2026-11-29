@@ -73,6 +73,8 @@ jobs:
           WHITE_VALIDATE_PROBES: "3"
           RU_VERIFIED_TTL_HOURS: "3"
           WHITE_EXPLORE_PER_RUN: "20"
+          FAILED_HOST_TTL_HOURS: "6"
+          WHITE_EXPLORE_PER_HOST: "4"
           VALIDATE_CONCURRENCY: "24"
           MIN_SPEED_MBPS: "0"
           MAX_TRIES_PER_COUNTRY: "18"

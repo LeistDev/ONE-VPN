@@ -84,6 +84,12 @@ RU_VERIFIED_TTL_HOURS = float(os.environ.get("RU_VERIFIED_TTL_HOURS", "3"))
 # white list each run for real-device testing. Keeps the list small and changing
 # instead of dumping thousands of unverified configs.
 WHITE_EXPLORE_PER_RUN = int(os.environ.get("WHITE_EXPLORE_PER_RUN", "20"))
+# Cap how many rotating candidates share one host so there is room for new hosts.
+WHITE_EXPLORE_PER_HOST = int(os.environ.get("WHITE_EXPLORE_PER_HOST", "4"))
+# A host that failed a real RU allowlist test is skipped by the rotation for
+# this long, so fresh candidates get exposed instead of known-dead repeats.
+FAILED_HOST_TTL_HOURS = float(os.environ.get("FAILED_HOST_TTL_HOURS", "6"))
+FAILED_FILE = DATA_DIR / "ru_failed.json"
 
 # --- sources -----------------------------------------------------------------
 # Each source is tagged as black-list or white-list. `fallbacks` are tried when

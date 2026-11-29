@@ -111,6 +111,29 @@ def load_verified() -> dict:
     return {item["key"]: item for item in data.get("configs", []) if item.get("key")}
 
 
+def load_failed() -> set[str]:
+    """Hosts that recently failed a real RU allowlist test."""
+    path = config.DATA_DIR / "ru_failed.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return set()
+    now = datetime.now(timezone.utc)
+    ttl = config.FAILED_HOST_TTL_HOURS * 3600
+    fresh: set[str] = set()
+    for host, when in (data.get("hosts") or {}).items():
+        try:
+            stamp = datetime.fromisoformat(str(when))
+            if stamp.tzinfo is None:
+                stamp = stamp.replace(tzinfo=timezone.utc)
+        except ValueError:
+            fresh.add(host)
+            continue
+        if (now - stamp).total_seconds() <= ttl:
+            fresh.add(host)
+    return fresh
+
+
 def build_verified(proxies: list, entries: dict) -> list:
     """Turn verified entries into Result objects, but only while they are fresh."""
     if not entries:
@@ -162,6 +185,7 @@ def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: in
         return []
     vkeys = {result.proxy.key for result in verified}
     hosts = {result.proxy.host for result in verified}
+    failed = load_failed()
     prefixes = {
         ".".join(result.proxy.host.split(".")[:3])
         for result in verified
@@ -171,7 +195,10 @@ def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: in
     pending = [
         proxy
         for proxy in proxies
-        if proxy.wl_cidr and proxy.key not in alive_keys and proxy.key not in vkeys
+        if proxy.wl_cidr
+        and proxy.key not in alive_keys
+        and proxy.key not in vkeys
+        and proxy.host not in failed
     ]
 
     def score(proxy) -> int:
@@ -179,9 +206,9 @@ def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: in
         prefix = ".".join(host.split(".")[:3]) if host.count(".") == 3 else ""
         value = 0
         if host in hosts:
-            value += 4
+            value += 6
         elif prefix in prefixes:
-            value += 3
+            value += 1
         if whitelist.sni_of(proxy) in snis:
             value += 3
         if proxy.wl_sni:
@@ -201,13 +228,19 @@ def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: in
         )
     )
     results = []
-    for proxy in pending[:limit]:
+    per_host: dict[str, int] = {}
+    for proxy in pending:
+        if per_host.get(proxy.host, 0) >= config.WHITE_EXPLORE_PER_HOST:
+            continue
+        per_host[proxy.host] = per_host.get(proxy.host, 0) + 1
         result = checker.Result(
             proxy=proxy, ip="", country="ZZ", latency_ms=0.0, tcp_ms=None, speed_mbps=0.0
         )
         result.custom_name = f"🆕 LTE {proxy.key[:6]} 📶"
         result.explore = True
         results.append(result)
+        if len(results) >= limit:
+            break
     return results
 
 
@@ -487,7 +520,10 @@ def main() -> int:
     log(f"Black: {len(all_black)} alive | White: {len(all_white)} alive")
 
     alive_keys = {r.proxy.key for r in all_white}
+    failed_hosts = load_failed()
     explore = build_explore(proxies, verified, alive_keys, config.WHITE_EXPLORE_PER_RUN)
+    if failed_hosts:
+        log(f"Hosts muted after a failed RU test (>{config.FAILED_HOST_TTL_HOURS:g}h): {len(failed_hosts)}")
     if explore:
         log(f"White explore candidates (rotating, unverified): {len(explore)}")
 
@@ -655,6 +691,7 @@ def main() -> int:
             "ttl_hours": config.RU_VERIFIED_TTL_HOURS,
         },
         "explore": len(explore),
+        "failed_hosts_muted": len(failed_hosts),
         "explore_configs": [
             {
                 "id": result.proxy.key[:6],
