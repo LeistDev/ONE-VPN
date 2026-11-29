@@ -4,4 +4,6 @@ __pycache__/
 venv/
 .env
 subscriptions/.tmp_*
+# local RU white-list test artefacts (never published)
+local-tests/
 *.log
