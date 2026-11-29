@@ -99,6 +99,61 @@ def tcp_check_all(proxies: list) -> tuple[dict, set]:
     return latency, dead
 
 
+def select_validated(results: list, ports: queue.Queue, concurrency: int) -> list:
+    """Re-test the best candidate of every country several times.
+
+    For each country the candidates are tried in quality order (DPI-resistant
+    protocol first, then measured speed). A server is kept only if the final
+    multi-probe gate passes; if the top one is unstable, the next one is tried.
+    """
+    if not results:
+        return []
+
+    grouped: dict[str, list] = {}
+    for result in results:
+        grouped.setdefault(result.country, []).append(result)
+    for country in grouped:
+        grouped[country].sort(key=lambda r: r.rank, reverse=True)
+
+    deadline = time.time() + config.VALIDATE_TOTAL_TIMEOUT
+    countries = list(grouped.keys())
+
+    def work(country: str):
+        if time.time() > deadline:
+            return None
+        for candidate in grouped[country][: config.MAX_TRIES_PER_COUNTRY]:
+            socks_port = ports.get()
+            try:
+                validated = checker.test_proxy(
+                    candidate.proxy,
+                    socks_port,
+                    candidate.tcp_ms,
+                    measure_speed=True,
+                    probes=config.VALIDATE_PROBES,
+                    require_speed=True,
+                )
+            except Exception:  # noqa: BLE001
+                validated = None
+            finally:
+                ports.put(socks_port)
+            if validated is not None:
+                return validated
+            if time.time() > deadline:
+                return None
+        return None
+
+    kept = []
+    done = 0
+    with ThreadPoolExecutor(max_workers=concurrency) as pool:
+        for result in pool.map(work, countries):
+            done += 1
+            if result is not None:
+                kept.append(result)
+            if done % 10 == 0 or done == len(countries):
+                log(f"  validated {done}/{len(countries)} countries, kept {len(kept)}")
+    return kept
+
+
 def main() -> int:
     args = parse_args()
     started = time.time()
@@ -184,14 +239,26 @@ def main() -> int:
 
     log(f"Alive (tunnel + exit IP detected): {len(results)}")
 
-    # 4. split by list type --------------------------------------------------
+    # 4. split by list type + final multi-probe validation -------------------
     all_black = [r for r in results if "black" in r.proxy.types]
     all_white = [r for r in results if "white" in r.proxy.types]
-    best_black = builder.best_per_country(all_black)
-    best_white = builder.best_per_country(all_white)
+    log(f"Black: {len(all_black)} alive | White: {len(all_white)} alive")
 
-    log(f"Black: {len(all_black)} alive, {len(best_black)} countries")
-    log(f"White: {len(all_white)} alive, {len(best_white)} countries")
+    log(
+        f"Final validation: {config.VALIDATE_PROBES} probes, "
+        f"min {config.MIN_SPEED_MBPS} Mbit/s, up to {config.MAX_TRIES_PER_COUNTRY} tries/country"
+    )
+    best_black = select_validated(all_black, ports, config.VALIDATE_CONCURRENCY)
+    best_white = select_validated(all_white, ports, config.VALIDATE_CONCURRENCY)
+
+    if not best_black and all_black:
+        log("  no black configs passed the gate, falling back to single-probe best")
+        best_black = builder.best_per_country(all_black)
+    if not best_white and all_white:
+        log("  no white configs passed the gate, falling back to single-probe best")
+        best_white = builder.best_per_country(all_white)
+
+    log(f"Validated black: {len(best_black)} countries | white: {len(best_white)} countries")
 
     def sort_countries(items):
         return sorted(items, key=lambda r: builder.country_label(r.country).lower())
@@ -259,6 +326,7 @@ def main() -> int:
             "black": dict(Counter(r.country for r in all_black).most_common()),
             "white": dict(Counter(r.country for r in all_white).most_common()),
         },
+        "validated": {"black": len(best_black), "white": len(best_white)},
         "subscriptions": written,
         "skipped": skipped,
         "errors": errors,

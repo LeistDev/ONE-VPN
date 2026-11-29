@@ -87,6 +87,19 @@ Key points:
   accurate results you can attach a self-hosted runner located in Russia and set the repository
   variable `RUNNER_LABEL` to its label — the workflow picks it up automatically.
 
+### Why a server from the subscription may not work
+
+Testing runs on a GitHub runner (outside Russia), while Russian mobile carriers apply DPI/TSPU
+that block some configs which work fine from abroad. Therefore:
+
+- in **white-list mode** use the `📶` configs — subscriptions `3-best-whitelist` and
+  `4-full-whitelist`;
+- the best servers pass a final **3-probe** check and must deliver at least 0.5 Mbit/s; unstable
+  ones are dropped and replaced by the next server of that country;
+- when selecting, a small preference is given to DPI-resistant protocols (VLESS Reality, Hysteria2);
+- for maximum accuracy you can run the test from Russia: a self-hosted runner + the `RUNNER_LABEL`
+  repository variable.
+
 ### Schedule
 
 The workflow runs **every hour** (`cron: 0 * * * *`). A full cycle takes roughly 10–25 minutes

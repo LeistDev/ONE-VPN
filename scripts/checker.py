@@ -38,11 +38,35 @@ class Result:
     latency_ms: float
     tcp_ms: float | None
     speed_mbps: float
+    probes_ok: int = 1
+    probes_total: int = 1
+
+    @property
+    def tech(self) -> int:
+        """Rough resistance to Russian DPI: higher is generally more robust."""
+        if self.proxy.protocol == "vless":
+            stream = self.proxy.outbound.get("streamSettings", {})
+            security = str(stream.get("security") or "").lower()
+            if security == "reality":
+                return 3
+            if security == "tls":
+                return 2
+            return 1
+        if self.proxy.protocol in ("hysteria2", "tuic"):
+            return 2
+        if self.proxy.protocol == "trojan":
+            return 1
+        return 0  # plain shadowsocks / vmess without TLS
+
+    @property
+    def score(self) -> float:
+        """Selection score: throughput plus a bonus for DPI-resistant protocols."""
+        return self.speed_mbps + 3.0 * self.tech
 
     @property
     def rank(self) -> tuple[float, float]:
-        """Higher is better: speed first, then lower latency."""
-        return (self.speed_mbps, -self.latency_ms)
+        """Higher is better: score first, then lower latency."""
+        return (self.score, -self.latency_ms)
 
 
 # --------------------------------------------------------------------------- #
@@ -212,21 +236,50 @@ def test_proxy(
     socks_port: int,
     tcp_ms: float | None = None,
     measure_speed: bool = True,
+    probes: int = 1,
+    require_speed: bool = False,
 ) -> Result | None:
-    """Bring the tunnel up and return measured data, or None if it is dead."""
+    """Bring the tunnel up and return measured data, or None if it is dead.
+
+    With ``probes > 1`` the same tunnel is exercised several times with a pause
+    in between; the config is accepted only if *every* probe succeeds. This is
+    the final quality gate for the "best" subscriptions.
+    """
     with running_engine(proxy, socks_port) as listening:
         if not listening:
             return None
-        identity = _identity(socks_port)
-        if not identity:
+
+        ok = 0
+        latencies: list[float] = []
+        ip = ""
+        country = ""
+        for attempt in range(max(1, probes)):
+            if attempt:
+                time.sleep(config.VALIDATE_GAP)
+            identity = _identity(socks_port)
+            if identity is None:
+                continue
+            ok += 1
+            found_ip, found_country, found_latency = identity
+            if not ip:
+                ip, country = found_ip, found_country
+            latencies.append(found_latency)
+
+        if ok < max(1, probes):
             return None
-        ip, country, latency_ms = identity
+
         speed = _speed(socks_port) if measure_speed else 0.0
+        if require_speed and speed < config.MIN_SPEED_MBPS:
+            return None
+
+        latency = sorted(latencies)[len(latencies) // 2] if latencies else 0.0
         return Result(
             proxy=proxy,
             ip=ip,
             country=country,
-            latency_ms=round(latency_ms, 1),
+            latency_ms=round(latency, 1),
             tcp_ms=round(tcp_ms, 1) if tcp_ms is not None else None,
             speed_mbps=speed,
+            probes_ok=ok,
+            probes_total=max(1, probes),
         )
