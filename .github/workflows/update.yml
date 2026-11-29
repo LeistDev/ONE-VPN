@@ -1,0 +1,75 @@
+name: Update VPN subscriptions
+
+# Refreshes every subscription once per hour.
+#
+# A full cycle (download -> TCP pre-check -> real tunnel test -> speed test ->
+# rebuild 5 subscriptions) takes roughly 10-25 minutes depending on how many
+# configs are alive. The workflow is scheduled at minute 0 of every hour, has a
+# hard 55-minute timeout and a concurrency group that forbids overlapping runs,
+# so each hour produces exactly one fresh set of subscription files and a slow
+# run can never pile up on top of the next one.
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-vpn-subscriptions
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # Optional: set the repository variable RUNNER_LABEL to a self-hosted Linux
+    # runner label. A runner located in Russia gives the most realistic
+    # black/white-list results; the default hosted runner works without setup.
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    timeout-minutes: 55
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install xray-core and sing-box
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/xray /tmp/singbox
+          curl -sSL -o /tmp/xray.zip https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-64.zip
+          unzip -q -o /tmp/xray.zip -d /tmp/xray
+          chmod +x /tmp/xray/xray
+          curl -sSL -o /tmp/singbox.tar.gz https://github.com/SagerNet/sing-box/releases/download/v1.14.6/sing-box-1.14.6-linux-amd64.tar.gz
+          tar -xzf /tmp/singbox.tar.gz -C /tmp/singbox --strip-components=1
+          chmod +x /tmp/singbox/sing-box
+          /tmp/xray/xray version
+          /tmp/singbox/sing-box version
+
+      - name: Collect, test and rebuild subscriptions
+        env:
+          XRAY_BIN: /tmp/xray/xray
+          SINGBOX_BIN: /tmp/singbox/sing-box
+          PYTHONUNBUFFERED: "1"
+          TEST_CONCURRENCY: "80"
+          TCP_CONCURRENCY: "400"
+          PRECHECK_TOTAL_TIMEOUT: "240"
+          MAX_TESTS_PER_TYPE: "4000"
+        run: python -m scripts.main
+
+      - name: Commit updated subscriptions
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add subscriptions
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: refresh VPN subscriptions [skip ci]"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            git push
+          fi

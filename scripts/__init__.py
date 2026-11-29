@@ -1,0 +1,1 @@
+"""ONE-VPN collector package."""

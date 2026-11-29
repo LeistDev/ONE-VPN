@@ -1,0 +1,4 @@
+# profile-title: ?? ONE-VPN ? BEST WHITELIST
+# profile-update-interval: 1
+# This file is generated automatically by the hourly GitHub Actions workflow.
+# Run 'Actions -> Update VPN subscriptions -> Run workflow' to populate it now.

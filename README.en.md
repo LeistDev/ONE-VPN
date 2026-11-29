@@ -1,0 +1,172 @@
+# ONE-VPN
+
+**🌐 Language: [Русский](README.md) | English**
+
+An automatically refreshed collection of free VPN configs for bypassing censorship in Russia.
+Every hour GitHub Actions collects public configs from open sources, **actually tests** each one
+through a real tunnel, determines its exit country from the real IP address, and rebuilds five
+ready-to-use subscriptions.
+
+> ⚡️ Subscriptions refresh automatically once per hour. Just add a link to your VPN client and
+> enable automatic subscription updates.
+
+---
+
+## 📥 Subscriptions
+
+| # | Subscription | What's inside | Link |
+|:-:|:--|:--|:--|
+| 1 | **BEST (black + white)** | One best server per country for black-list bypass **and** for white-list bypass | [`1-best-all.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/1-best-all.txt) |
+| 2 | **BEST black list** | One best server per country for black-list bypass | [`2-best-blacklist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/2-best-blacklist.txt) |
+| 3 | **BEST white list** | One best server per country for white-list bypass | [`3-best-whitelist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/3-best-whitelist.txt) |
+| 4 | **FULL white list** | Every alive server for white-list bypass | [`4-full-whitelist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/4-full-whitelist.txt) |
+| 5 | **FULL black list** | Every alive server for black-list bypass | [`5-full-blacklist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/5-full-blacklist.txt) |
+
+**BEST** — exactly one server per country: the fastest by measured throughput, lowest latency as a
+tie-breaker. **FULL** — all configs that passed the checks (sorted by country and speed).
+Up to 4000 configs per type are tested in a single run — this keeps the job inside the hourly window;
+FULL contains everything that passed the checks.
+
+### How to connect
+
+1. Copy the link of the subscription you need.
+2. In your client choose “Add subscription” / “Import from URL” and paste the link.
+3. Enable automatic subscription updates (hourly) — the file is already refreshed on our side.
+
+Supported clients: **Karing, v2rayNG, v2rayN, Happ, Streisand, v2RayTun, V2Box, Clash Verge Rev,
+Clash Mi, Throne, Shadowrocket** and any client that understands
+`vless:// / vmess:// / trojan:// / ss:// / hysteria2:// / tuic://` share links.
+
+---
+
+## 🏷️ Server naming
+
+Each server name is the country flag, the Russian country name, and the list type:
+
+- black-list bypass: `🇩🇪 Германия ⚡️`
+- white-list bypass: `🇩🇪 Германия LTE  📶`
+
+In full subscriptions, where a country has several servers, an index is appended:
+`🇩🇪 Германия ⚡️ #1`, `🇩🇪 Германия ⚡️ #2`, and so on. The country is derived from the **real exit
+IP address**, not from the original config name.
+
+---
+
+## ⚙️ How it works
+
+```
+Sources (23 subscriptions)
+        │  download + parse share links
+        ▼
+Unique configs (dedupe by protocol / server / parameters)
+        │  fast TCP pre-check to drop obviously dead endpoints
+        ▼
+Real tunnel test (xray-core / sing-box)
+        │  • start a SOCKS proxy for every config
+        │  • query an IP echo endpoint → real exit IP + country
+        │  • download a test file → throughput in Mbit/s
+        ▼
+Alive configs + country + speed + latency
+        │  group by country, pick the best one per country
+        ▼
+5 ready subscriptions in the subscriptions/ folder
+```
+
+Key points:
+
+- **Real traffic is tested, not just “is the port open”.** Many DPI systems let the handshake
+  through but throttle the data — such a config is treated as dead.
+- **The country comes from the actual exit IP** (via an IP echo inside the tunnel), so the flag and
+  name always match the real server.
+- **Dead and slow configs never reach the subscriptions.** A config is alive when an internet
+  response comes back through it.
+- **A failed run never overwrites the previous files** — the subscription stays on the last working
+  version.
+- **Where the test runs.** By default testing happens on a GitHub Actions runner (outside Russia).
+  That is fine for black lists, but white lists behave differently per carrier. For the most
+  accurate results you can attach a self-hosted runner located in Russia and set the repository
+  variable `RUNNER_LABEL` to its label — the workflow picks it up automatically.
+
+### Schedule
+
+The workflow runs **every hour** (`cron: 0 * * * *`). A full cycle takes roughly 10–25 minutes
+depending on how many configs are alive. The job has a hard 55-minute timeout and a `concurrency`
+group that forbids overlapping runs, therefore:
+
+- exactly one fresh set of subscriptions is produced per hour;
+- a slow run never piles up on top of the next one;
+- the refresh always completes before the end of the current hour.
+
+You can trigger it manually via **Actions → Update VPN subscriptions → Run workflow**.
+
+---
+
+## 🗂️ Sources
+
+Configs are collected from open repositories and public subscriptions:
+
+- `igareck/vpn-configs-for-russia` — black/white lists (VLESS, Shadowsocks, Hysteria2, etc.);
+- `barry-far/V2ray-config` — Sub1…Sub8;
+- `FLAT447/v2ray-lists` — BLACK_FULL / WHITE_FULL;
+- `aneek0/goida-vpn-configs` — goida mirrors;
+- `whoahaow/rjsxrd` — bypass-all.
+
+The full list, including fallback URLs, lives in [`scripts/config.py`](scripts/config.py).
+Direct GitHub raw fallbacks are configured for links that go through a translation proxy.
+
+---
+
+## 🧱 Repository layout
+
+```
+.github/workflows/update.yml   # hourly run, engine install, commit
+scripts/
+  config.py                    # sources, limits, settings, subscription list
+  sources.py                   # download and parse subscriptions
+  sharelinks.py                # vless/vmess/trojan/ss/hysteria2/tuic parser
+  engines.py                   # xray-core / sing-box config generation
+  checker.py                   # real test: IP, country, latency, speed
+  builder.py                   # naming, best-of selection, file output
+  main.py                      # orchestrator
+data/countries_ru.json         # country codes → Russian names
+subscriptions/                 # ready subscriptions + report.json
+```
+
+---
+
+## 🖥️ Running locally
+
+Requirements: `python 3.11+`, `curl`, and the [xray-core](https://github.com/XTLS/Xray-core/releases)
+and [sing-box](https://github.com/SagerNet/sing-box/releases) binaries.
+
+```bash
+# Linux / macOS
+export XRAY_BIN=/path/to/xray
+export SINGBOX_BIN=/path/to/sing-box
+
+python -m scripts.main                 # full run, writes subscriptions
+python -m scripts.main --dry-run       # do not write files
+python -m scripts.main --type white --limit 10 --no-speed   # quick check
+```
+
+```powershell
+# Windows (PowerShell)
+$env:XRAY_BIN="C:\path\to\xray.exe"
+$env:SINGBOX_BIN="C:\path\to\sing-box.exe"
+python -m scripts.main --type white --limit 10 --no-speed --dry-run
+```
+
+Tuning (concurrency, timeouts, limits) is done through environment variables — see
+[`scripts/config.py`](scripts/config.py). Each run writes `subscriptions/report.json` (how many
+configs were fetched, how many are alive, per-country breakdown, source errors).
+
+---
+
+## ⚠️ Disclaimer
+
+- All configurations come from **public open sources**. This repository does not create or host its
+  own VPN servers.
+- Free public configs do not guarantee speed, stability or privacy. Do not use them for sensitive data.
+- Use the materials in accordance with the laws of your country. You are responsible for your usage.
+- This project is educational: it demonstrates how to automate collecting, testing and publishing
+  proxy lists.

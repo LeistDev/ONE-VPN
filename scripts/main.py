@@ -1,0 +1,277 @@
+"""ONE-VPN collector: fetch -> test -> rank -> build 5 subscriptions."""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import errno
+import json
+import queue
+import socket
+import sys
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+
+from . import builder, checker, config, sources
+
+try:  # keep Windows consoles from crashing on emoji in log output
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
+except Exception:  # noqa: BLE001
+    pass
+
+
+def log(message: str) -> None:
+    print(message, flush=True)
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="ONE-VPN config collector")
+    parser.add_argument(
+        "--type",
+        choices=["all", "black", "white"],
+        default="all",
+        help="restrict which sources to fetch",
+    )
+    parser.add_argument("--limit", type=int, default=0, help="cap candidates after pre-check")
+    parser.add_argument("--concurrency", type=int, default=0)
+    parser.add_argument("--no-speed", action="store_true", help="skip throughput test")
+    parser.add_argument("--skip-tcp", action="store_true", help="skip the TCP pre-check")
+    parser.add_argument("--dry-run", action="store_true", help="do not write subscription files")
+    return parser.parse_args()
+
+
+def tcp_check_all(proxies: list) -> tuple[dict, set]:
+    """Fast async pre-check.
+
+    Returns (latency_map, dead_set). A target that times out is NOT marked dead
+    (it may just be slow or filtered) so it is still tested for real. Targets
+    that fail DNS resolution or actively refuse the connection are dead.
+    The whole phase is bounded by PRECHECK_TOTAL_TIMEOUT.
+    """
+    pairs = sorted({(p.host, p.port) for p in proxies})
+    log(f"TCP pre-check: {len(pairs)} unique endpoints")
+    latency: dict[tuple[str, int], float] = {}
+    dead: set[tuple[str, int]] = set()
+
+    async def runner() -> None:
+        sem = asyncio.Semaphore(config.TCP_CONCURRENCY)
+
+        async def one(host: str, port: int) -> None:
+            async with sem:
+                started = time.perf_counter()
+                try:
+                    _, writer = await asyncio.wait_for(
+                        asyncio.open_connection(host, port), config.TCP_TIMEOUT
+                    )
+                    latency[(host, port)] = (time.perf_counter() - started) * 1000.0
+                    writer.close()
+                    try:
+                        await writer.wait_closed()
+                    except Exception:  # noqa: BLE001
+                        pass
+                except asyncio.TimeoutError:
+                    return
+                except socket.gaierror:
+                    dead.add((host, port))
+                except ConnectionRefusedError:
+                    dead.add((host, port))
+                except OSError as exc:
+                    if exc.errno in (
+                        errno.ECONNREFUSED,
+                        errno.EHOSTUNREACH,
+                        errno.ENETUNREACH,
+                        errno.EACCES,
+                    ):
+                        dead.add((host, port))
+                except Exception:  # noqa: BLE001 - never abort the whole pre-check
+                    return
+
+        try:
+            await asyncio.wait_for(
+                asyncio.gather(*(one(host, port) for host, port in pairs)),
+                config.PRECHECK_TOTAL_TIMEOUT,
+            )
+        except asyncio.TimeoutError:
+            log("TCP pre-check reached its time budget; rest kept as candidates")
+
+    asyncio.run(runner())
+    return latency, dead
+
+
+def main() -> int:
+    args = parse_args()
+    started = time.time()
+    concurrency = args.concurrency or config.CONCURRENCY
+    types = None if args.type == "all" else {args.type}
+
+    # 1. fetch + parse -------------------------------------------------------
+    proxies, stats, errors = sources.collect(types=types)
+    log(f"Fetched {sum(s.links for s in stats)} links, {len(proxies)} unique testable configs")
+    for stat in stats:
+        flag = "ok " if stat.url_used else "ERR"
+        log(
+            f"  [{flag}] {stat.id:<30} type={stat.type:<5} "
+            f"links={stat.links:<5} parsed={stat.parsed:<5} unsupported={stat.unsupported}"
+        )
+
+    if not proxies:
+        log("No configs fetched. Keeping existing subscriptions untouched.")
+        return 1
+
+    # 2. cheap reachability pre-check ---------------------------------------
+    if args.skip_tcp:
+        latency_map: dict = {}
+        dead: set = set()
+    else:
+        latency_map, dead = tcp_check_all(proxies)
+
+    pool = [p for p in proxies if (p.host, p.port) not in dead]
+    reachable_cfgs = sum(1 for p in pool if (p.host, p.port) in latency_map)
+    dead_cfgs = sum(1 for p in proxies if (p.host, p.port) in dead)
+    unknown = len(pool) - reachable_cfgs
+    log(f"Pre-check: {reachable_cfgs} reachable, {dead_cfgs} dead, {unknown} unknown (kept)")
+
+    def tcp_key(proxy):
+        value = latency_map.get((proxy.host, proxy.port))
+        return (0, value) if value is not None else (1, 1e9)
+
+    cap = config.MAX_TESTS_PER_TYPE
+    black_candidates = sorted(
+        (p for p in pool if "black" in p.types), key=tcp_key
+    )[:cap]
+    white_candidates = sorted(
+        (p for p in pool if "white" in p.types), key=tcp_key
+    )[:cap]
+
+    candidates = list({p.key: p for p in [*black_candidates, *white_candidates]}.values())
+    candidates.sort(key=tcp_key)
+    if args.limit:
+        candidates = candidates[: args.limit]
+    log(f"Candidates for full test: {len(candidates)}")
+
+    # 3. real tunnel test ----------------------------------------------------
+    ports: queue.Queue[int] = queue.Queue()
+    for index in range(concurrency):
+        ports.put(config.PORT_BASE + index)
+
+    def worker(proxy):
+        socks_port = ports.get()
+        try:
+            return checker.test_proxy(
+                proxy,
+                socks_port,
+                latency_map.get((proxy.host, proxy.port)),
+                measure_speed=not args.no_speed,
+            )
+        except Exception:  # noqa: BLE001 - a single failure must not stop the run
+            return None
+        finally:
+            ports.put(socks_port)
+
+    results = []
+    done = 0
+    total = len(candidates)
+    with ThreadPoolExecutor(max_workers=concurrency) as pool_exec:
+        futures = {pool_exec.submit(worker, proxy): proxy for proxy in candidates}
+        for future in as_completed(futures):
+            done += 1
+            result = future.result()
+            if result is not None:
+                results.append(result)
+            if done % 25 == 0 or done == total:
+                log(f"  tested {done}/{total}, alive {len(results)}")
+
+    log(f"Alive (tunnel + exit IP detected): {len(results)}")
+
+    # 4. split by list type --------------------------------------------------
+    all_black = [r for r in results if "black" in r.proxy.types]
+    all_white = [r for r in results if "white" in r.proxy.types]
+    best_black = builder.best_per_country(all_black)
+    best_white = builder.best_per_country(all_white)
+
+    log(f"Black: {len(all_black)} alive, {len(best_black)} countries")
+    log(f"White: {len(all_white)} alive, {len(best_white)} countries")
+
+    def sort_countries(items):
+        return sorted(items, key=lambda r: builder.country_label(r.country).lower())
+
+    mixed: list[tuple[checker.Result, str]] = []
+    seen_keys: set[str] = set()
+    for result in sort_countries(best_black):
+        mixed.append((result, "black"))
+        seen_keys.add(result.proxy.key)
+    for result in sort_countries(best_white):
+        if result.proxy.key in seen_keys:
+            continue
+        mixed.append((result, "white"))
+
+    entries = {
+        "1-best-all": (mixed, False),
+        "2-best-blacklist": ([(r, "black") for r in sort_countries(best_black)], False),
+        "3-best-whitelist": ([(r, "white") for r in sort_countries(best_white)], False),
+        "4-full-whitelist": ([(r, "white") for r in sort_countries(all_white)], True),
+        "5-full-blacklist": ([(r, "black") for r in sort_countries(all_black)], True),
+    }
+
+    # 5. render + write ------------------------------------------------------
+    written: dict[str, int] = {}
+    skipped: list[str] = []
+    for name, (items, unique_names) in entries.items():
+        meta = config.SUBSCRIPTIONS[name]
+        if not items:
+            skipped.append(name)
+            log(f"  skip {name}: no alive configs (existing file kept)")
+            continue
+        text = builder.render(items, meta["title"], unique_names)
+        written[name] = len(items)
+        if not args.dry_run:
+            builder.write_text(config.SUBS_DIR / f"{name}.txt", text)
+        log(f"  write {name}.txt: {len(items)} configs")
+
+    # 6. report --------------------------------------------------------------
+    duration = round(time.time() - started, 1)
+    report = {
+        "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "duration_sec": duration,
+        "sources": [
+            {
+                "id": s.id,
+                "type": s.type,
+                "url": s.url_used,
+                "links": s.links,
+                "parsed": s.parsed,
+                "unsupported": s.unsupported,
+            }
+            for s in stats
+        ],
+        "counts": {
+            "unique": len(proxies),
+            "reachable": reachable_cfgs,
+            "dead": dead_cfgs,
+            "unknown": unknown,
+            "tested": total,
+            "alive": len(results),
+            "black": len(all_black),
+            "white": len(all_white),
+        },
+        "countries": {
+            "black": dict(Counter(r.country for r in all_black).most_common()),
+            "white": dict(Counter(r.country for r in all_white).most_common()),
+        },
+        "subscriptions": written,
+        "skipped": skipped,
+        "errors": errors,
+    }
+    if not args.dry_run:
+        builder.write_text(
+            config.SUBS_DIR / "report.json",
+            json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        )
+
+    log(f"Done in {duration}s. Subscriptions: {written or 'none'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

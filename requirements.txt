@@ -1,0 +1,2 @@
+# No third-party Python packages are required.
+# The collector uses only the Python standard library plus the `curl` binary.
