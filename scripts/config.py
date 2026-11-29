@@ -44,7 +44,7 @@ BEST_PER_COUNTRY = int(os.environ.get("BEST_PER_COUNTRY", "12"))  # extended lis
 BEST_COMPACT_PER_COUNTRY = int(os.environ.get("BEST_COMPACT_PER_COUNTRY", "1"))
 # 1-best-all: lead with confirmed white, cap repeats per endpoint, fewer black.
 BEST_ALL_WHITE_LIMIT = int(os.environ.get("BEST_ALL_WHITE_LIMIT", "12"))
-BEST_ALL_WHITE_PER_ENDPOINT = int(os.environ.get("BEST_ALL_WHITE_PER_ENDPOINT", "10"))
+BEST_ALL_WHITE_PER_ENDPOINT = int(os.environ.get("BEST_ALL_WHITE_PER_ENDPOINT", "8"))
 BEST_ALL_BLACK_LIMIT = int(os.environ.get("BEST_ALL_BLACK_LIMIT", "5"))
 
 # --- final validation gate (applied to the "best" subscriptions) -------------
@@ -86,6 +86,10 @@ RU_VERIFIED_TTL_HOURS = float(os.environ.get("RU_VERIFIED_TTL_HOURS", "6"))
 WHITE_EXPLORE_PER_RUN = int(os.environ.get("WHITE_EXPLORE_PER_RUN", "12"))
 # Cap how many rotating candidates share one host so there is room for new hosts.
 WHITE_EXPLORE_PER_HOST = int(os.environ.get("WHITE_EXPLORE_PER_HOST", "3"))
+# Only expose high-confidence candidates (same host or same reality key as a
+# config that already works). Lottery candidates are 0/30 on real RU tests, so
+# they only waste the user's testing time.
+WHITE_EXPLORE_HIGH_ONLY = os.environ.get("WHITE_EXPLORE_HIGH_ONLY", "1") == "1"
 # A host that failed a real RU allowlist test is skipped by the rotation for
 # this long, so fresh candidates get exposed instead of known-dead repeats.
 FAILED_HOST_TTL_HOURS = float(os.environ.get("FAILED_HOST_TTL_HOURS", "6"))

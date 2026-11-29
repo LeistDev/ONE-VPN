@@ -111,27 +111,38 @@ def load_verified() -> dict:
     return {item["key"]: item for item in data.get("configs", []) if item.get("key")}
 
 
-def load_failed() -> set[str]:
-    """Hosts that recently failed a real RU allowlist test."""
-    path = config.DATA_DIR / "ru_failed.json"
+def _failed_data() -> dict:
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(config.FAILED_FILE.read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001
-        return set()
+        return {}
+
+
+def _fresh_stamps(mapping: dict) -> set[str]:
     now = datetime.now(timezone.utc)
     ttl = config.FAILED_HOST_TTL_HOURS * 3600
     fresh: set[str] = set()
-    for host, when in (data.get("hosts") or {}).items():
+    for item, when in (mapping or {}).items():
         try:
             stamp = datetime.fromisoformat(str(when))
             if stamp.tzinfo is None:
                 stamp = stamp.replace(tzinfo=timezone.utc)
         except ValueError:
-            fresh.add(host)
+            fresh.add(item)
             continue
         if (now - stamp).total_seconds() <= ttl:
-            fresh.add(host)
+            fresh.add(item)
     return fresh
+
+
+def load_failed() -> set[str]:
+    """Hosts that recently failed a real RU allowlist test."""
+    return _fresh_stamps(_failed_data().get("hosts") or {})
+
+
+def load_failed_keys() -> set[str]:
+    """Individual configs that failed a real RU allowlist test."""
+    return _fresh_stamps(_failed_data().get("keys") or {})
 
 
 def build_verified(proxies: list, entries: dict) -> list:
@@ -140,9 +151,12 @@ def build_verified(proxies: list, entries: dict) -> list:
         return []
     by_key = {proxy.key: proxy for proxy in proxies}
     now = datetime.now(timezone.utc)
+    failed_keys = load_failed_keys()
     results = []
     expired = 0
     for key, meta in entries.items():
+        if key in failed_keys:
+            continue
         confirmed = meta.get("confirmed")
         if confirmed:
             try:
@@ -199,14 +213,23 @@ def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: in
     # reality public key, i.e. "belongs to the same working server family".
     good_sources = {getattr(r, "source", "") for r in verified} - {""}
     good_pbks = {pbk_of(result.proxy) for result in verified} - {""}
+    failed_keys = load_failed_keys()
     pending = [
         proxy
         for proxy in proxies
         if proxy.wl_cidr
         and proxy.key not in alive_keys
         and proxy.key not in vkeys
+        and proxy.key not in failed_keys
         and proxy.host not in failed
     ]
+
+    def is_high(proxy) -> bool:
+        """Same host or same reality key as a config that is known to work."""
+        return proxy.host in hosts or pbk_of(proxy) in good_pbks
+
+    if config.WHITE_EXPLORE_HIGH_ONLY:
+        pending = [proxy for proxy in pending if is_high(proxy)]
 
     def score(proxy) -> int:
         value = 0
@@ -245,7 +268,7 @@ def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: in
         )
         # High tier = the same host or the same reality key as a config that is
         # known to work. Low tier = only the publisher matches, so it is a lottery.
-        high = proxy.host in hosts or pbk_of(proxy) in good_pbks
+        high = is_high(proxy)
         result.custom_name = f"{'🎯' if high else '🆕'} LTE {proxy.key[:6]} 📶"
         result.explore = True
         results.append(result)
