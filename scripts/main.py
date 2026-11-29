@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
 from . import builder, checker, config, sources, state, whitelist
+from .sharelinks import parse_line
 
 try:  # keep Windows consoles from crashing on emoji in log output
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
@@ -97,6 +98,40 @@ def tcp_check_all(proxies: list) -> tuple[dict, set]:
 
     asyncio.run(runner())
     return latency, dead
+
+
+def load_verified() -> dict:
+    """Load configs confirmed working from a real RU allowlist connection."""
+    path = config.DATA_DIR / "ru_verified.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+    return {item["key"]: item for item in data.get("configs", []) if item.get("key")}
+
+
+def build_verified(proxies: list, entries: dict) -> list:
+    """Turn verified entries into Result objects that bypass the liveness gate."""
+    if not entries:
+        return []
+    by_key = {proxy.key: proxy for proxy in proxies}
+    results = []
+    for key, meta in entries.items():
+        proxy = by_key.get(key) or parse_line(str(meta.get("url") or ""), "white", "verified")
+        if proxy is None:
+            continue
+        result = checker.Result(
+            proxy=proxy,
+            ip=str(meta.get("ip") or ""),
+            country=str(meta.get("country") or "ZZ"),
+            latency_ms=0.0,
+            tcp_ms=None,
+            speed_mbps=0.0,
+        )
+        result.custom_name = str(meta.get("name") or "✅ LTE  📶")
+        result.verified = True
+        results.append(result)
+    return results
 
 
 def budget(pool: list, cap: int, key) -> list:
@@ -246,6 +281,16 @@ def main() -> int:
     if not args.dry_run:
         sources_state.save()
 
+    verified = build_verified(proxies, load_verified())
+    if verified:
+        log(f"Verified RU configs: {len(verified)} (bypass runner liveness gate)")
+
+    def merge_verified(base: list) -> list:
+        if not verified:
+            return base
+        keys = {result.proxy.key for result in verified}
+        return [*verified, *(r for r in base if r.proxy.key not in keys)]
+
     # 1b. white-list static gate --------------------------------------------
     matcher = None
     white_proxies = [p for p in proxies if "white" in p.types]
@@ -370,6 +415,7 @@ def main() -> int:
     if health is not None and not args.dry_run:
         health.save()
 
+    best_white_ext = merge_verified(best_white_ext)
     best_black = builder.top_per_country(best_black_ext, config.BEST_COMPACT_PER_COUNTRY)
     best_white = builder.top_per_country(best_white_ext, config.BEST_COMPACT_PER_COUNTRY)
 
@@ -379,13 +425,20 @@ def main() -> int:
     )
 
     def sort_countries(items):
-        return sorted(items, key=lambda r: builder.country_label(r.country).lower())
+        return sorted(
+            items,
+            key=lambda r: (
+                0 if getattr(r, "verified", False) else 1,
+                builder.country_label(r.country).lower(),
+            ),
+        )
 
     def combine(black_list, white_list):
         combined: list[tuple[checker.Result, str]] = []
         seen: set[str] = set()
+        verified_keys = {result.proxy.key for result in verified}
         for result in sort_countries(black_list):
-            if result.proxy.key in seen:
+            if result.proxy.key in seen or result.proxy.key in verified_keys:
                 continue
             combined.append((result, "black"))
             seen.add(result.proxy.key)
@@ -403,7 +456,7 @@ def main() -> int:
         "1-best-all": (mixed, False),
         "2-best-blacklist": ([(r, "black") for r in sort_countries(best_black)], False),
         "3-best-whitelist": ([(r, "white") for r in sort_countries(best_white)], False),
-        "4-full-whitelist": ([(r, "white") for r in sort_countries(all_white)], True),
+        "4-full-whitelist": ([(r, "white") for r in sort_countries(merge_verified(all_white))], True),
         "5-full-blacklist": ([(r, "black") for r in sort_countries(all_black)], True),
         "6-best-all-extended": (extended, True),
     }

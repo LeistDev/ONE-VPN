@@ -40,6 +40,10 @@ class Result:
     speed_mbps: float
     probes_ok: int = 1
     probes_total: int = 1
+    # A config confirmed working from a real RU allowlist connection. Such
+    # entries bypass the runner's liveness gate and are shown first.
+    custom_name: str = ""
+    verified: bool = False
 
     @property
     def tech(self) -> int:

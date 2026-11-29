@@ -85,6 +85,7 @@ def render(entries: list[tuple[Result, str]], title: str, unique_names: bool) ->
     ordered = sorted(
         entries,
         key=lambda item: (
+            0 if getattr(item[0], "verified", False) else 1,
             _country_order(item[0].country),
             item[1],
             -item[0].speed_mbps,
@@ -95,7 +96,7 @@ def render(entries: list[tuple[Result, str]], title: str, unique_names: bool) ->
     seen: Counter[str] = Counter()
 
     for result, kind in ordered:
-        base = display_name(result.country, kind)
+        base = getattr(result, "custom_name", "") or display_name(result.country, kind)
         if unique_names and counts[result.country] > 1:
             seen[result.country] += 1
             name = f"{base} #{seen[result.country]}"
