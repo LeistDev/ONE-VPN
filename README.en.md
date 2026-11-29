@@ -108,6 +108,17 @@ that block some configs which work fine from abroad. Therefore:
 - for maximum accuracy you can run the test from Russia: a self-hosted runner + the `RUNNER_LABEL`
   repository variable.
 
+### How white-list servers are selected
+
+White subscriptions use a **static L3 gate**: a config's entry IP must belong to community-maintained
+whitelisted CIDR lists (hxehex + ancored + d010b). This is a hard requirement: in allowlist mode the
+operator drops everything outside the whitelisted CIDR before any protocol inspection. On the
+current sources, only ~19 of 442 "white" configs pass the gate — the rest were false positives.
+
+SNI is recorded for information only (some operators filter by IP alone, and requiring a whitelisted
+SNI would drop working nodes). White subscriptions may therefore be small or empty — that is more
+honest than hundreds of dead servers.
+
 ### Schedule
 
 The workflow runs **every hour** (`cron: 0 * * * *`). A full cycle takes roughly 10–25 minutes

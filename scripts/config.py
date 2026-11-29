@@ -28,6 +28,11 @@ PORT_BASE = int(os.environ.get("PORT_BASE", "23000"))
 MAX_TESTS_PER_TYPE = int(os.environ.get("MAX_TESTS_PER_TYPE", "4000"))
 FETCH_TIMEOUT = float(os.environ.get("FETCH_TIMEOUT", "45"))
 
+# --- white-list static gate --------------------------------------------------
+# Keep only white configs whose entry IP is inside a community-maintained
+# whitelisted CIDR/IP set (hxehex + ancored + d010b).
+WHITELIST_GATE = os.environ.get("WHITELIST_GATE", "1") == "1"
+
 # How many validated servers to keep per country in the "best" subscriptions.
 # More than one gives the client fallbacks when a single node is blocked on a
 # particular carrier/region.

@@ -13,7 +13,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
-from . import builder, checker, config, sources
+from . import builder, checker, config, sources, whitelist
 
 try:  # keep Windows consoles from crashing on emoji in log output
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
@@ -175,18 +175,44 @@ def main() -> int:
             f"links={stat.links:<5} parsed={stat.parsed:<5} unsupported={stat.unsupported}"
         )
 
+    # 1b. white-list static gate --------------------------------------------
+    matcher = None
+    white_proxies = [p for p in proxies if "white" in p.types]
+    wl_cidr_ok = 0
+    wl_sni_ok = 0
+    if config.WHITELIST_GATE and white_proxies:
+        matcher = whitelist.Matcher.load()
+        if not matcher.ok:
+            log("Whitelist lists unavailable - gate disabled for this run")
+            matcher = None
+        else:
+            with ThreadPoolExecutor(max_workers=32) as pool_wl:
+                list(pool_wl.map(lambda p: whitelist.classify(p, matcher), white_proxies))
+            wl_cidr_ok = sum(1 for p in white_proxies if p.wl_cidr)
+            wl_sni_ok = sum(1 for p in white_proxies if p.wl_sni)
+            log(
+                f"Whitelist gate: {wl_cidr_ok}/{len(white_proxies)} white configs "
+                f"in whitelisted CIDR, {wl_sni_ok} also with whitelisted SNI"
+            )
+
     if not proxies:
         log("No configs fetched. Keeping existing subscriptions untouched.")
         return 1
+
+    base = proxies
+    if matcher is not None:
+        # White-only configs outside a whitelisted CIDR cannot pass the operator's
+        # L3 filter, so do not even spend a TCP probe on them.
+        base = [p for p in proxies if ("black" in p.types) or p.wl_cidr]
 
     # 2. cheap reachability pre-check ---------------------------------------
     if args.skip_tcp:
         latency_map: dict = {}
         dead: set = set()
     else:
-        latency_map, dead = tcp_check_all(proxies)
+        latency_map, dead = tcp_check_all(base)
 
-    pool = [p for p in proxies if (p.host, p.port) not in dead]
+    pool = [p for p in base if (p.host, p.port) not in dead]
     reachable_cfgs = sum(1 for p in pool if (p.host, p.port) in latency_map)
     dead_cfgs = sum(1 for p in proxies if (p.host, p.port) in dead)
     unknown = len(pool) - reachable_cfgs
@@ -246,7 +272,13 @@ def main() -> int:
 
     # 4. split by list type + final multi-probe validation -------------------
     all_black = [r for r in results if "black" in r.proxy.types]
-    all_white = [r for r in results if "white" in r.proxy.types]
+    all_white = [
+        r
+        for r in results
+        if "white" in r.proxy.types
+        and (matcher is None or r.proxy.wl_cidr)
+        and r.proxy.protocol not in ("hysteria2", "tuic")
+    ]
     log(f"Black: {len(all_black)} alive | White: {len(all_white)} alive")
 
     log(
@@ -312,6 +344,15 @@ def main() -> int:
     for name, (items, unique_names) in entries.items():
         meta = config.SUBSCRIPTIONS[name]
         if not items:
+            if name in ("3-best-whitelist", "4-full-whitelist") and matcher is not None:
+                # Fail closed: publish an explicit empty list instead of keeping
+                # stale white configs that are not on a whitelisted CIDR.
+                text = builder.render([], meta["title"], True)
+                written[name] = 0
+                if not args.dry_run:
+                    builder.write_text(config.SUBS_DIR / f"{name}.txt", text)
+                log(f"  write {name}.txt: 0 verified white servers (gate on)")
+                continue
             skipped.append(name)
             log(f"  skip {name}: no alive configs (existing file kept)")
             continue
@@ -357,6 +398,13 @@ def main() -> int:
             "white": len({r.country for r in best_white_ext}),
         },
         "compact": {"black": len(best_black), "white": len(best_white)},
+        "whitelist": {
+            "total": len(white_proxies),
+            "cidr_ok": wl_cidr_ok,
+            "sni_ok": wl_sni_ok,
+            "alive": len(all_white),
+            "gate": matcher is not None,
+        },
         "subscriptions": written,
         "skipped": skipped,
         "errors": errors,

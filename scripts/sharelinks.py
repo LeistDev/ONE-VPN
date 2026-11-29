@@ -32,6 +32,9 @@ class Proxy:
     source_id: str
     types: set[str] = field(default_factory=set)
     key: str = ""
+    entry_ip: str = ""
+    wl_cidr: bool = False
+    wl_sni: bool = False
 
     def __post_init__(self) -> None:
         if not self.key:
