@@ -1,0 +1,24 @@
+# profile-title: ONE-VPN white test 1
+# profile-update-interval: 0
+# controls + new endpoints in working /24s + diverse
+
+vless://a71d6c6d-c95e-4ec1-a892-22e21733bf09@178.248.236.229:443?encryption=none&flow=xtls-rprx-vision&security=reality&fp=chrome&sni=144.hexdey.com&pbk=_3mkK8SY6YVqws73SUVPKL77tzxDVNUt4ag9J9ec-D0&sid=d05a120d3506d2cc#C1
+vless://f4b08bf1-d9bd-4755-aa88-ba922282c608@185.178.208.140:443?encryption=none&host=locationfree.icu&path=%2Fuseraction%2Fcollect%2F33de51ecdc75%2F&security=tls&sni=help.cs-on.ru&type=ws&fp=firefox#C2
+vless://f4b08bf1-d9bd-4755-aa88-ba922282c608@185.178.208.140:443?security=tls&sni=help.cs-on.ru&alpn=http%2F1.1&type=ws&host=locationfree.icu&path=%2Fuseraction%2Fcollect%2F33de51ecdc75%2F&fp=safari#C3
+vless://f4b08bf1-d9bd-4755-aa88-ba922282c608@185.178.208.140:443?encryption=none&fp=chrome&host=locationfree.icu&path=%2Fuseraction%2Fcollect%2F33de51ecdc75%2F&security=tls&sni=help.cs-on.ru&type=ws#D1
+vless://4bdb673a-56ba-43d3-a9b9-ef5aef990644@185.178.208.176:443?path=%2Fstream%2F615428%2Fsocket&security=tls&alpn=h3%2Ch2&encryption=none&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=founders-blog.online#T001
+vless://78f7fd09-bb25-41cd-b13f-ba5c4ecbcdcb@185.178.208.164:443?alpn=h2,http/1.1&encryption=none&fp=firefox&security=tls&serviceName=grpctun&sni=spbculture.org&type=grpc#T002
+vless://aa8b4a23-655f-480c-aef6-27b0c45e7877@178.248.236.155:14443?encryption=none&spx=&flow=xtls-rprx-vision&fp=chrome&pbk=szC_0ZhoT_nwOrJcYXRrMw3EGJkiOAYCU-6atQo6mXQ&security=reality&sid=0dacf3306f&sni=rutube.ru&type=tcp#T003
+vless://c099de6a-0805-4052-b959-fd4ab4fc209e@178.248.236.155:18443?encryption=none&flow=xtls-rprx-vision&fp=&pbk=JScNgNDPXbQKa-5VKPNZAaC-RqQuvuf4uEEHbJWrVSc&security=reality&sid=000443436f&sni=rutube.ru&type=tcp#T004
+vless://19d39930-a0e1-07d0-8726-5f7b2846b336@89.208.229.197:443?type=tcp&security=reality&encryption=none&flow=xtls-rprx-vision&fp=chrome&pbk=4CH3o5zOMcFNMbnwXnkAg0FFepmsc0QzhahXkUzb1ik&sid=d8c6b58bcbb0c323&sni=ads.x5.ru#T005
+vless://4262ba73-f5ba-0bb8-9714-a2a8a19ae6d8@5.188.141.137:443?sni=max.ru&security=reality&pbk=4CH3o5zOMcFNMbnwXnkAg0FFepmsc0QzhahXkUzb1ik&sid=d8c6b58bcbb0c323&fp=qq#T006
+vless://231a63b9-b7b0-4bef-8e0c-7a651491f5f9@79.174.95.135:5447?encryption=none&type=tcp&flow=xtls-rprx-vision&security=reality&pbk=OtGux0Ty5TSzfIvlHVd4q_TdYbRUHKbS8WCxmpHJx18&sid=542c8ba8f82ea453&sni=st.okcdn.ru&fp=random&alpn=http/1.1&headerType=none#T007
+vless://f4ffca67-b207-0bb8-b9e6-2a7f68286172@89.208.228.179:443?type=tcp&security=reality&encryption=none&flow=xtls-rprx-vision&fp=qq&pbk=4CH3o5zOMcFNMbnwXnkAg0FFepmsc0QzhahXkUzb1ik&sid=d8c6b58bcbb0c323&sni=ads.x5.ru#T008
+vless://584172ad-c573-07d0-add8-9a21b2fb1a2f@89.208.228.139:443?type=tcp&security=reality&encryption=none&flow=xtls-rprx-vision&fp=chrome&pbk=4CH3o5zOMcFNMbnwXnkAg0FFepmsc0QzhahXkUzb1ik&sid=d8c6b58bcbb0c323&sni=ads.x5.ru#T009
+vless://37af0181-5598-4aad-a040-d926bcb65757@78.159.240.11:445?encryption=none&fp=chrome&mode=gun&pbk=VHWmCkZwC5XE-ctv0p8BinjoIx4SWgJUIsZPrhNf6TA&security=reality&serviceName=grpc&sni=passport.yandex.ru&type=grpc#T010
+vless://c6b6b8e0-7a68-4c3b-9aef-ea824322e9cb@146.185.208.128:8443?type=tcp&security=reality&encryption=none&flow=xtls-rprx-vision&fp=chrome&pbk=3llsA5kaSHxfucRLPpW-nsHZC7bKZWEHCL2SIPaAmGY&sid=f6c788&sni=ads.x5.ru&spx=%252525252F#T011
+vless://68eb9113-416b-4ac9-8b10-4de023aec876@217.19.123.47:443?flow=xtls-rprx-vision&security=reality&sni=api-maps.yandex.ru&pbk=KEZ93Y9VgoirI18wIpcfS3z8I9GiaiFe-GKqGdEPMmg&sid=6b86b273ff34&fp=firefox&encryption=none&type=tcp#T012
+vless://ffe5e6a2-2c19-4fc1-8e7f-2d0a5d787066@109.120.183.58:443?security=reality&type=tcp&headerType=&path=&host=&flow=xtls-rprx-vision&sni=api-maps.yandex.ru&fp=random&pbk=jyfiBUYiL1e88ru9_K3hrieKZVwiI6CkU5mhnH36qm8&sid=afee1a48fd42a87b#T013
+vless://ffe5e6a2-2c19-4fc1-8e7f-2d0a5d787066@185.130.113.29:443?security=reality&type=tcp&headerType=&path=&host=&flow=xtls-rprx-vision&sni=api-maps.yandex.ru&fp=random&pbk=jyfiBUYiL1e88ru9_K3hrieKZVwiI6CkU5mhnH36qm8&sid=afee1a48fd42a87b#T014
+vless://ffe5e6a2-2c19-4fc1-8e7f-2d0a5d787066@185.130.114.120:443?security=reality&type=tcp&headerType=&path=&host=&flow=xtls-rprx-vision&sni=api-maps.yandex.ru&fp=random&pbk=jyfiBUYiL1e88ru9_K3hrieKZVwiI6CkU5mhnH36qm8&sid=afee1a48fd42a87b#T015
+vless://ffe5e6a2-2c19-4fc1-8e7f-2d0a5d787066@185.241.195.159:443?security=reality&type=tcp&headerType=&path=&host=&flow=xtls-rprx-vision&sni=api-maps.yandex.ru&fp=random&pbk=jyfiBUYiL1e88ru9_K3hrieKZVwiI6CkU5mhnH36qm8&sid=afee1a48fd42a87b#T016
