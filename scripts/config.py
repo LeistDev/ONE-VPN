@@ -44,7 +44,7 @@ BEST_PER_COUNTRY = int(os.environ.get("BEST_PER_COUNTRY", "12"))  # extended lis
 BEST_COMPACT_PER_COUNTRY = int(os.environ.get("BEST_COMPACT_PER_COUNTRY", "1"))
 # 1-best-all: lead with confirmed white, cap repeats per endpoint, fewer black.
 BEST_ALL_WHITE_LIMIT = int(os.environ.get("BEST_ALL_WHITE_LIMIT", "12"))
-BEST_ALL_WHITE_PER_ENDPOINT = int(os.environ.get("BEST_ALL_WHITE_PER_ENDPOINT", "5"))
+BEST_ALL_WHITE_PER_ENDPOINT = int(os.environ.get("BEST_ALL_WHITE_PER_ENDPOINT", "10"))
 BEST_ALL_BLACK_LIMIT = int(os.environ.get("BEST_ALL_BLACK_LIMIT", "5"))
 
 # --- final validation gate (applied to the "best" subscriptions) -------------
@@ -83,9 +83,9 @@ RU_VERIFIED_TTL_HOURS = float(os.environ.get("RU_VERIFIED_TTL_HOURS", "3"))
 # How many fresh, not-yet-confirmed white candidates to rotate into the full
 # white list each run for real-device testing. Keeps the list small and changing
 # instead of dumping thousands of unverified configs.
-WHITE_EXPLORE_PER_RUN = int(os.environ.get("WHITE_EXPLORE_PER_RUN", "20"))
+WHITE_EXPLORE_PER_RUN = int(os.environ.get("WHITE_EXPLORE_PER_RUN", "12"))
 # Cap how many rotating candidates share one host so there is room for new hosts.
-WHITE_EXPLORE_PER_HOST = int(os.environ.get("WHITE_EXPLORE_PER_HOST", "4"))
+WHITE_EXPLORE_PER_HOST = int(os.environ.get("WHITE_EXPLORE_PER_HOST", "3"))
 # A host that failed a real RU allowlist test is skipped by the rotation for
 # this long, so fresh candidates get exposed instead of known-dead repeats.
 FAILED_HOST_TTL_HOURS = float(os.environ.get("FAILED_HOST_TTL_HOURS", "6"))
@@ -226,26 +226,26 @@ DISABLED_SOURCES = {
 SUBSCRIPTIONS = {
     "1-best-all": {
         "type": "mixed",
-        "title": "⚡️📶 ONE-VPN • BEST (BLACK + WHITE)",
+        "title": "вљЎпёЏрџ“¶ ONE-VPN вЂў BEST (BLACK + WHITE)",
     },
     "2-best-blacklist": {
         "type": "black",
-        "title": "⚡️ ONE-VPN • BEST BLACKLIST",
+        "title": "вљЎпёЏ ONE-VPN вЂў BEST BLACKLIST",
     },
     "3-best-whitelist": {
         "type": "white",
-        "title": "📶 ONE-VPN • BEST WHITELIST",
+        "title": "рџ“¶ ONE-VPN вЂў BEST WHITELIST",
     },
     "4-full-whitelist": {
         "type": "white",
-        "title": "📶 ONE-VPN • FULL WHITELIST",
+        "title": "рџ“¶ ONE-VPN вЂў FULL WHITELIST",
     },
     "5-full-blacklist": {
         "type": "black",
-        "title": "⚡️ ONE-VPN • FULL BLACKLIST",
+        "title": "вљЎпёЏ ONE-VPN вЂў FULL BLACKLIST",
     },
     "6-best-all-extended": {
         "type": "mixed",
-        "title": "⚡️📶 ONE-VPN • BEST EXTENDED",
+        "title": "вљЎпёЏрџ“¶ ONE-VPN вЂў BEST EXTENDED",
     },
 }

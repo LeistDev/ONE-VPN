@@ -45,6 +45,7 @@ class Result:
     custom_name: str = ""
     verified: bool = False
     explore: bool = False
+    source: str = ""
 
     @property
     def tech(self) -> int:

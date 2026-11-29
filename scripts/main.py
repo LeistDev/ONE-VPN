@@ -166,11 +166,18 @@ def build_verified(proxies: list, entries: dict) -> list:
             speed_mbps=0.0,
         )
         result.custom_name = str(meta.get("name") or "✅ LTE  📶")
+        result.source = str(meta.get("source") or "")
         result.verified = True
         results.append(result)
     if expired:
         log(f"Verified RU configs expired (>{config.RU_VERIFIED_TTL_HOURS:g}h): {expired}")
     return results
+
+
+def pbk_of(proxy) -> str:
+    """Reality public key, which identifies a working server family."""
+    stream = proxy.outbound.get("streamSettings") or {}
+    return str((stream.get("realitySettings") or {}).get("publicKey") or "")
 
 
 def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: int) -> list:
@@ -186,12 +193,12 @@ def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: in
     vkeys = {result.proxy.key for result in verified}
     hosts = {result.proxy.host for result in verified}
     failed = load_failed()
-    prefixes = {
-        ".".join(result.proxy.host.split(".")[:3])
-        for result in verified
-        if result.proxy.host.count(".") == 3
-    }
     snis = {whitelist.sni_of(result.proxy) for result in verified}
+    # Real RU tests showed the SNI alone predicts nothing: the same SNI on a
+    # random host is dead. What did correlate was the publisher (source) and the
+    # reality public key, i.e. "belongs to the same working server family".
+    good_sources = {getattr(r, "source", "") for r in verified} - {""}
+    good_pbks = {pbk_of(result.proxy) for result in verified} - {""}
     pending = [
         proxy
         for proxy in proxies
@@ -202,15 +209,15 @@ def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: in
     ]
 
     def score(proxy) -> int:
-        host = proxy.host
-        prefix = ".".join(host.split(".")[:3]) if host.count(".") == 3 else ""
         value = 0
-        if host in hosts:
-            value += 6
-        elif prefix in prefixes:
-            value += 1
+        if proxy.host in hosts:
+            value += 10
+        if proxy.source_id in good_sources:
+            value += 5
+        if pbk_of(proxy) in good_pbks:
+            value += 4
         if whitelist.sni_of(proxy) in snis:
-            value += 3
+            value += 1
         if proxy.wl_sni:
             value += 1
         stream = proxy.outbound.get("streamSettings") or {}
@@ -236,7 +243,10 @@ def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: in
         result = checker.Result(
             proxy=proxy, ip="", country="ZZ", latency_ms=0.0, tcp_ms=None, speed_mbps=0.0
         )
-        result.custom_name = f"🆕 LTE {proxy.key[:6]} 📶"
+        # High tier = the same host or the same reality key as a config that is
+        # known to work. Low tier = only the publisher matches, so it is a lottery.
+        high = proxy.host in hosts or pbk_of(proxy) in good_pbks
+        result.custom_name = f"{'🎯' if high else '🆕'} LTE {proxy.key[:6]} 📶"
         result.explore = True
         results.append(result)
         if len(results) >= limit:
@@ -699,6 +709,8 @@ def main() -> int:
                 "host": result.proxy.host,
                 "port": result.proxy.port,
                 "sni": whitelist.sni_of(result.proxy),
+                "source": result.proxy.source_id,
+                "tier": "high" if result.custom_name.startswith("🎯") else "low",
             }
             for result in explore
         ],
