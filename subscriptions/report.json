@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-29T21:30:32+00:00",
-  "duration_sec": 790.4,
+  "updated": "2026-11-29T21:42:59+00:00",
+  "duration_sec": 735.1,
   "sources": [
     {
       "id": "apex-white",
@@ -9,10 +9,10 @@
       "links": 139,
       "parsed": 139,
       "unsupported": 0,
-      "alive": 66,
-      "black": 26,
+      "alive": 65,
+      "black": 25,
       "white": 54,
-      "best": 51
+      "best": 47
     },
     {
       "id": "barry-far-sub1",
@@ -21,8 +21,8 @@
       "links": 495,
       "parsed": 492,
       "unsupported": 3,
-      "alive": 24,
-      "black": 24,
+      "alive": 30,
+      "black": 30,
       "white": 0,
       "best": 6
     },
@@ -45,10 +45,10 @@
       "links": 500,
       "parsed": 489,
       "unsupported": 11,
-      "alive": 81,
-      "black": 81,
+      "alive": 84,
+      "black": 84,
       "white": 0,
-      "best": 33
+      "best": 35
     },
     {
       "id": "barry-far-sub4",
@@ -60,7 +60,7 @@
       "alive": 37,
       "black": 37,
       "white": 0,
-      "best": 13
+      "best": 15
     },
     {
       "id": "barry-far-sub5",
@@ -69,8 +69,8 @@
       "links": 500,
       "parsed": 500,
       "unsupported": 0,
-      "alive": 12,
-      "black": 12,
+      "alive": 11,
+      "black": 11,
       "white": 0,
       "best": 1
     },
@@ -81,8 +81,8 @@
       "links": 500,
       "parsed": 500,
       "unsupported": 0,
-      "alive": 20,
-      "black": 20,
+      "alive": 21,
+      "black": 21,
       "white": 0,
       "best": 5
     },
@@ -93,10 +93,10 @@
       "links": 500,
       "parsed": 500,
       "unsupported": 0,
-      "alive": 22,
-      "black": 22,
+      "alive": 24,
+      "black": 24,
       "white": 0,
-      "best": 10
+      "best": 7
     },
     {
       "id": "barry-far-sub8",
@@ -105,8 +105,8 @@
       "links": 500,
       "parsed": 500,
       "unsupported": 0,
-      "alive": 52,
-      "black": 52,
+      "alive": 54,
+      "black": 54,
       "white": 0,
       "best": 0
     },
@@ -117,10 +117,10 @@
       "links": 695,
       "parsed": 695,
       "unsupported": 0,
-      "alive": 0,
+      "alive": 4,
       "black": 0,
-      "white": 0,
-      "best": 3
+      "white": 4,
+      "best": 4
     },
     {
       "id": "flat447-black-full",
@@ -129,10 +129,10 @@
       "links": 102,
       "parsed": 102,
       "unsupported": 0,
-      "alive": 27,
-      "black": 27,
+      "alive": 29,
+      "black": 29,
       "white": 0,
-      "best": 7
+      "best": 8
     },
     {
       "id": "flat447-white-full",
@@ -153,10 +153,10 @@
       "links": 4686,
       "parsed": 4326,
       "unsupported": 360,
-      "alive": 1248,
-      "black": 1248,
+      "alive": 1241,
+      "black": 1241,
       "white": 9,
-      "best": 144
+      "best": 139
     },
     {
       "id": "goida-black-22",
@@ -165,8 +165,8 @@
       "links": 226,
       "parsed": 226,
       "unsupported": 0,
-      "alive": 45,
-      "black": 45,
+      "alive": 42,
+      "black": 42,
       "white": 0,
       "best": 11
     },
@@ -177,10 +177,10 @@
       "links": 339,
       "parsed": 339,
       "unsupported": 0,
-      "alive": 110,
-      "black": 110,
+      "alive": 113,
+      "black": 113,
       "white": 0,
-      "best": 2
+      "best": 1
     },
     {
       "id": "goida-black-24",
@@ -189,10 +189,10 @@
       "links": 793,
       "parsed": 793,
       "unsupported": 0,
-      "alive": 20,
-      "black": 20,
+      "alive": 17,
+      "black": 17,
       "white": 1,
-      "best": 8
+      "best": 5
     },
     {
       "id": "goida-black-25",
@@ -213,10 +213,10 @@
       "links": 79,
       "parsed": 79,
       "unsupported": 0,
-      "alive": 5,
-      "black": 5,
+      "alive": 4,
+      "black": 4,
       "white": 0,
-      "best": 1
+      "best": 0
     },
     {
       "id": "goida-white-26",
@@ -225,10 +225,10 @@
       "links": 4315,
       "parsed": 4270,
       "unsupported": 45,
-      "alive": 3,
+      "alive": 4,
       "black": 0,
-      "white": 3,
-      "best": 0
+      "white": 4,
+      "best": 2
     },
     {
       "id": "igareck-black-ss-all",
@@ -237,10 +237,10 @@
       "links": 94,
       "parsed": 70,
       "unsupported": 24,
-      "alive": 4,
-      "black": 4,
+      "alive": 3,
+      "black": 3,
       "white": 0,
-      "best": 0
+      "best": 1
     },
     {
       "id": "igareck-black-vless-mobile",
@@ -249,8 +249,8 @@
       "links": 147,
       "parsed": 138,
       "unsupported": 9,
-      "alive": 4,
-      "black": 4,
+      "alive": 5,
+      "black": 5,
       "white": 0,
       "best": 0
     },
@@ -261,9 +261,9 @@
       "links": 117,
       "parsed": 117,
       "unsupported": 0,
-      "alive": 8,
+      "alive": 5,
       "black": 0,
-      "white": 8,
+      "white": 5,
       "best": 1
     },
     {
@@ -309,10 +309,10 @@
       "links": 844,
       "parsed": 844,
       "unsupported": 0,
-      "alive": 14,
+      "alive": 10,
       "black": 0,
-      "white": 14,
-      "best": 10
+      "white": 10,
+      "best": 9
     },
     {
       "id": "wlunlocker-white",
@@ -333,101 +333,98 @@
       "links": 138,
       "parsed": 138,
       "unsupported": 0,
-      "alive": 6,
+      "alive": 12,
       "black": 0,
-      "white": 6,
+      "white": 12,
       "best": 3
     }
   ],
   "counts": {
     "unique": 12307,
-    "reachable": 4705,
-    "dead": 539,
-    "unknown": 3142,
-    "tested": 5783,
-    "alive": 1882,
-    "black": 1807,
-    "white": 99
+    "reachable": 4698,
+    "dead": 540,
+    "unknown": 3147,
+    "tested": 5788,
+    "alive": 1889,
+    "black": 1810,
+    "white": 103
   },
   "countries": {
     "black": {
-      "US": 503,
+      "US": 517,
       "NL": 434,
-      "JP": 192,
-      "DE": 173,
-      "SG": 80,
-      "FR": 69,
-      "GB": 39,
-      "FI": 34,
-      "CA": 28,
-      "PL": 28,
-      "HK": 25,
+      "DE": 187,
+      "JP": 183,
+      "SG": 75,
+      "FR": 62,
+      "GB": 43,
+      "FI": 37,
+      "ES": 27,
+      "PL": 27,
+      "CA": 26,
+      "HK": 26,
       "RU": 22,
-      "ES": 21,
-      "IT": 19,
+      "IT": 18,
       "KZ": 16,
-      "KR": 13,
+      "KR": 15,
       "BY": 13,
-      "IN": 13,
-      "CH": 12,
+      "CH": 11,
       "SE": 9,
       "EE": 7,
+      "AT": 6,
+      "CZ": 6,
       "BR": 6,
-      "AL": 6,
-      "RO": 5,
       "BG": 5,
-      "CZ": 4,
-      "AT": 4,
+      "RO": 5,
+      "VN": 5,
       "LV": 4,
-      "VN": 4,
+      "IN": 4,
       "AU": 3,
-      "TH": 3,
       "ZA": 3,
-      "MD": 2,
       "AE": 2,
-      "ID": 1,
-      "TW": 1,
+      "TH": 2,
       "IE": 1,
-      "MY": 1,
       "SA": 1,
-      "CN": 1
+      "TW": 1,
+      "IL": 1
     },
     "white": {
-      "DE": 28,
-      "NL": 24,
+      "NL": 35,
+      "DE": 24,
       "US": 8,
       "EE": 8,
-      "GB": 8,
-      "FI": 7,
+      "FI": 8,
       "RU": 5,
-      "PL": 3,
+      "GB": 4,
+      "PL": 4,
       "SG": 2,
       "GE": 2,
-      "JP": 1,
       "TR": 1,
       "FR": 1,
-      "SE": 1
+      "JP": 1
     }
   },
   "validated": {
-    "black": 270,
-    "white": 64
+    "black": 263,
+    "white": 62
   },
   "validated_countries": {
     "black": 36,
-    "white": 12
+    "white": 13
   },
   "compact": {
     "black": 36,
-    "white": 12
+    "white": 13
   },
   "health": {
     "enabled": true,
-    "tracked": 609
+    "tracked": 607
   },
   "verified": {
     "active": 12,
-    "ttl_hours": 6.0
+    "ttl_hours": 0.0,
+    "fresh_hours": 12.0,
+    "stale": 0
   },
   "explore": 0,
   "failed_hosts_muted": 12,
@@ -435,18 +432,18 @@
   "sources_paused": [],
   "whitelist": {
     "total": 6287,
-    "cidr_ok": 1962,
+    "cidr_ok": 1961,
     "sni_ok": 4371,
-    "alive": 99,
+    "alive": 103,
     "gate": true
   },
   "subscriptions": {
     "1-best-all": 17,
     "2-best-blacklist": 36,
-    "3-best-whitelist": 12,
-    "4-full-whitelist": 64,
-    "5-full-blacklist": 1807,
-    "6-best-all-extended": 320
+    "3-best-whitelist": 13,
+    "4-full-whitelist": 62,
+    "5-full-blacklist": 1810,
+    "6-best-all-extended": 312
   },
   "skipped": [],
   "errors": []
