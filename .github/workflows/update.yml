@@ -74,6 +74,9 @@ jobs:
           MAX_TRIES_PER_COUNTRY: "18"
           BEST_PER_COUNTRY: "12"
           BEST_COMPACT_PER_COUNTRY: "1"
+          HEALTH_ENABLED: "1"
+          AUTO_DISABLE_AFTER: "4"
+          AUTO_DISABLE_COOLDOWN: "6"
         run: python -m scripts.main
 
       - name: Commit updated subscriptions
@@ -86,9 +89,13 @@ jobs:
           # rebuild the commit on top of the current origin/main. A queued run
           # may have started from an older commit while another run advanced
           # main, so rebasing the old tree would conflict on the subscriptions.
-          mkdir -p /tmp/generated
+          mkdir -p /tmp/generated/data
           cp -f subscriptions/*.txt /tmp/generated/ 2>/dev/null || true
           if [ -f subscriptions/report.json ]; then cp -f subscriptions/report.json /tmp/generated/; fi
+          # Run-to-run state (health history, source cooldowns) must survive the
+          # hard reset below, otherwise every hour would start from scratch.
+          cp -f data/health.json /tmp/generated/data/ 2>/dev/null || true
+          cp -f data/sources_state.json /tmp/generated/data/ 2>/dev/null || true
 
           for attempt in 1 2 3 4 5; do
             git fetch origin main
@@ -96,8 +103,10 @@ jobs:
 
             cp -f /tmp/generated/*.txt subscriptions/ 2>/dev/null || true
             if [ -f /tmp/generated/report.json ]; then cp -f /tmp/generated/report.json subscriptions/; fi
+            mkdir -p data
+            cp -f /tmp/generated/data/*.json data/ 2>/dev/null || true
 
-            git add subscriptions
+            git add subscriptions data
             if git diff --cached --quiet; then
               echo "No changes to commit"
               exit 0

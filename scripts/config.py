@@ -53,6 +53,21 @@ MAX_TRIES_PER_COUNTRY = int(os.environ.get("MAX_TRIES_PER_COUNTRY", "18"))
 MAX_PER_ENDPOINT = int(os.environ.get("MAX_PER_ENDPOINT", "2"))
 MIN_SPEED_MBPS = float(os.environ.get("MIN_SPEED_MBPS", "0"))
 
+# --- persistent run-to-run state (data/) ------------------------------------
+# Per-config pass/fail history: configs proven stable across runs are promoted
+# in the "best" subscriptions. Capped so a lucky streak cannot dominate forever.
+HEALTH_ENABLED = os.environ.get("HEALTH_ENABLED", "1") == "1"
+HEALTH_MAX_STREAK_BONUS = int(os.environ.get("HEALTH_MAX_STREAK_BONUS", "5"))
+HEALTH_TTL_DAYS = float(os.environ.get("HEALTH_TTL_DAYS", "10"))
+HEALTH_MAX_ENTRIES = int(os.environ.get("HEALTH_MAX_ENTRIES", "20000"))
+# A source returning nothing for AUTO_DISABLE_AFTER runs in a row is paused for
+# AUTO_DISABLE_COOLDOWN runs, then retried automatically (self-healing).
+AUTO_DISABLE_AFTER = int(os.environ.get("AUTO_DISABLE_AFTER", "4"))
+AUTO_DISABLE_COOLDOWN = int(os.environ.get("AUTO_DISABLE_COOLDOWN", "6"))
+
+HEALTH_FILE = DATA_DIR / "health.json"
+SOURCES_STATE_FILE = DATA_DIR / "sources_state.json"
+
 # --- sources -----------------------------------------------------------------
 # Each source is tagged as black-list or white-list. `fallbacks` are tried when
 # the primary URL fails or returns something that does not look like a

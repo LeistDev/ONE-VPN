@@ -4,7 +4,7 @@
 
 An automatically refreshed collection of free VPN configs for bypassing censorship in Russia.
 Every hour GitHub Actions collects public configs from open sources, **actually tests** each one
-through a real tunnel, determines its exit country from the real IP address, and rebuilds five
+through a real tunnel, determines its exit country from the real IP address, and rebuilds six
 ready-to-use subscriptions.
 
 > ⚡️ Subscriptions refresh automatically once per hour. Just add a link to your VPN client and
@@ -60,7 +60,7 @@ IP address**, not from the original config name.
 ## ⚙️ How it works
 
 ```
-Sources (23 subscriptions)
+Open sources (black + white)
         │  download + parse share links
         ▼
 Unique configs (dedupe by protocol / server / parameters)
@@ -74,7 +74,7 @@ Real tunnel test (xray-core / sing-box)
 Alive configs + country + speed + latency
         │  group by country, pick the best one per country
         ▼
-5 ready subscriptions in the subscriptions/ folder
+6 ready subscriptions in the subscriptions/ folder
 ```
 
 Key points:
@@ -99,8 +99,8 @@ that block some configs which work fine from abroad. Therefore:
 
 - in **white-list mode** use the `📶` configs — subscriptions `3-best-whitelist` and
   `4-full-whitelist`;
-- the best servers pass a final **3-probe** check and must deliver at least 0.5 Mbit/s; unstable
-  ones are dropped and replaced by the next server of that country;
+- the best servers pass a final **2-probe** check; unstable ones are dropped and replaced by the
+  next server of that country;
 - `1-best-all` is compact (1 server per country); `6-best-all-extended` keeps up to 12 per country
   when you need more fallbacks;
 - **throughput is no longer a hard requirement**: speed tests through free nodes often return 0 even
@@ -111,13 +111,24 @@ that block some configs which work fine from abroad. Therefore:
 ### How white-list servers are selected
 
 White subscriptions use a **static L3 gate**: a config's entry IP must belong to community-maintained
-whitelisted CIDR lists (hxehex + ancored + d010b). This is a hard requirement: in allowlist mode the
+whitelisted CIDR lists (hxehex + ancored + d010b), **minus** subnets that have already been removed
+from the whitelist (`d010b/whitelist_no_more`). This is a hard requirement: in allowlist mode the
 operator drops everything outside the whitelisted CIDR before any protocol inspection. On the
-current sources, only ~19 of 442 "white" configs pass the gate — the rest were false positives.
+current sources, ~2225 of 6291 "white" configs pass the gate — the rest were false positives.
 
 SNI is recorded for information only (some operators filter by IP alone, and requiring a whitelisted
 SNI would drop working nodes). White subscriptions may therefore be small or empty — that is more
 honest than hundreds of dead servers.
+
+### Stability history and source auto-pause
+
+- **Stability beats luck.** The bot keeps `data/health.json`: a config that passed the final check
+  several runs in a row moves up in BEST, while a flapping one moves down.
+- **Sources that return nothing several runs in a row** are automatically paused for a few runs
+  (`data/sources_state.json`) and then retried — no manual action, so a fixed source comes back on
+  its own.
+- **The test budget is split across sources**, so one huge list cannot swallow the whole limit and
+  starve the others.
 
 ### Schedule
 
@@ -162,8 +173,12 @@ scripts/
   engines.py                   # xray-core / sing-box config generation
   checker.py                   # real test: IP, country, latency, speed
   builder.py                   # naming, best-of selection, file output
+  whitelist.py                 # static L3 gate for whitelisted CIDRs
+  state.py                     # stability history and source cooldowns
   main.py                      # orchestrator
 data/countries_ru.json         # country codes → Russian names
+data/health.json               # per-config pass history between runs
+data/sources_state.json        # auto-pause of sources with zero yield
 subscriptions/                 # ready subscriptions + report.json
 ```
 

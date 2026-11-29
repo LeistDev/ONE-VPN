@@ -5,6 +5,7 @@ import argparse
 import asyncio
 import errno
 import json
+import math
 import queue
 import socket
 import sys
@@ -13,7 +14,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
-from . import builder, checker, config, sources, whitelist
+from . import builder, checker, config, sources, state, whitelist
 
 try:  # keep Windows consoles from crashing on emoji in log output
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
@@ -99,12 +100,44 @@ def tcp_check_all(proxies: list) -> tuple[dict, set]:
     return latency, dead
 
 
+def budget(pool: list, cap: int, key) -> list:
+    """Trim a candidate pool to ``cap`` while keeping every source represented.
+
+    One huge source must not swallow the whole test budget, so each source gets
+    a share proportional to ``sqrt(size)`` (small sources are guaranteed a slot,
+    big ones still get more), and any leftover budget is filled with the
+    globally highest-quality candidates.
+    """
+    ordered = sorted(pool, key=key)
+    if len(ordered) <= cap:
+        return ordered
+    groups: dict[str, list] = {}
+    for proxy in ordered:
+        groups.setdefault(proxy.source_id, []).append(proxy)
+    weights = {sid: math.sqrt(len(items)) for sid, items in groups.items()}
+    total = sum(weights.values()) or 1.0
+    chosen: dict[str, object] = {}
+    for sid, items in groups.items():
+        quota = max(1, int(cap * weights[sid] / total))
+        for proxy in items[:quota]:
+            chosen.setdefault(proxy.key, proxy)
+    if len(chosen) < cap:
+        for proxy in ordered:
+            if proxy.key in chosen:
+                continue
+            chosen[proxy.key] = proxy
+            if len(chosen) >= cap:
+                break
+    return sorted(chosen.values(), key=key)[:cap]
+
+
 def select_validated(
     results: list,
     ports: queue.Queue,
     concurrency: int,
     per_country: int,
     per_endpoint: int = 2,
+    health: object | None = None,
 ) -> list:
     """Re-test the best candidate of every country several times.
 
@@ -118,8 +151,15 @@ def select_validated(
     grouped: dict[str, list] = {}
     for result in results:
         grouped.setdefault(result.country, []).append(result)
+
+    def sort_key(result: object):
+        if health is None:
+            return result.rank
+        bonus = min(health.streak(result.proxy.key), config.HEALTH_MAX_STREAK_BONUS)
+        return (bonus, *result.rank)
+
     for country in grouped:
-        grouped[country].sort(key=lambda r: r.rank, reverse=True)
+        grouped[country].sort(key=sort_key, reverse=True)
 
     deadline = time.time() + config.VALIDATE_TOTAL_TIMEOUT
     countries = list(grouped.keys())
@@ -157,6 +197,8 @@ def select_validated(
             if validated is not None:
                 selected.append(validated)
                 endpoints[endpoint] = endpoints.get(endpoint, 0) + 1
+            if health is not None:
+                health.record(candidate.proxy.key, validated is not None)
         return selected
 
     kept: list = []
@@ -177,7 +219,12 @@ def main() -> int:
     types = None if args.type == "all" else {args.type}
 
     # 1. fetch + parse -------------------------------------------------------
-    proxies, stats, errors = sources.collect(types=types)
+    health = state.Health.load() if config.HEALTH_ENABLED else None
+    sources_state = state.SourcesState.load()
+    cooling = sources_state.cooling()
+    if cooling:
+        log(f"Sources in cooldown, skipped this run: {', '.join(sorted(cooling))}")
+    proxies, stats, errors = sources.collect(types=types, skip_ids=cooling)
     log(f"Fetched {sum(s.links for s in stats)} links, {len(proxies)} unique testable configs")
     for stat in stats:
         flag = "ok " if stat.url_used else "ERR"
@@ -185,6 +232,22 @@ def main() -> int:
             f"  [{flag}] {stat.id:<30} type={stat.type:<5} "
             f"links={stat.links:<5} parsed={stat.parsed:<5} unsupported={stat.unsupported}"
         )
+
+    # 1a. source cooldowns (self-healing auto-disable) -----------------------
+    attempted = {s.id for s in stats}
+    eligible = {
+        s["id"]
+        for s in config.SOURCES
+        if s["id"] not in config.DISABLED_SOURCES
+        and (types is None or s["type"] in types)
+    }
+    sources_state.tick(eligible, attempted)
+    sources_state.update(stats)
+    paused = sources_state.paused_ids()
+    if paused:
+        log(f"Sources paused after repeated empty runs: {', '.join(paused)}")
+    if not args.dry_run:
+        sources_state.save()
 
     # 1b. white-list static gate --------------------------------------------
     matcher = None
@@ -234,12 +297,8 @@ def main() -> int:
         return (0, value) if value is not None else (1, 1e9)
 
     cap = config.MAX_TESTS_PER_TYPE
-    black_candidates = sorted(
-        (p for p in pool if "black" in p.types), key=tcp_key
-    )[:cap]
-    white_candidates = sorted(
-        (p for p in pool if "white" in p.types), key=tcp_key
-    )[:cap]
+    black_candidates = budget([p for p in pool if "black" in p.types], cap, tcp_key)
+    white_candidates = budget([p for p in pool if "white" in p.types], cap, tcp_key)
 
     candidates = list({p.key: p for p in [*black_candidates, *white_candidates]}.values())
     candidates.sort(key=tcp_key)
@@ -298,10 +357,10 @@ def main() -> int:
         f"{config.BEST_COMPACT_PER_COUNTRY} (compact)"
     )
     best_black_ext = select_validated(
-        all_black, ports, config.VALIDATE_CONCURRENCY, config.BEST_PER_COUNTRY, config.MAX_PER_ENDPOINT
+        all_black, ports, config.VALIDATE_CONCURRENCY, config.BEST_PER_COUNTRY, config.MAX_PER_ENDPOINT, health
     )
     best_white_ext = select_validated(
-        all_white, ports, config.VALIDATE_CONCURRENCY, config.BEST_PER_COUNTRY, config.MAX_PER_ENDPOINT
+        all_white, ports, config.VALIDATE_CONCURRENCY, config.BEST_PER_COUNTRY, config.MAX_PER_ENDPOINT, health
     )
 
     if not best_black_ext and all_black:
@@ -310,6 +369,9 @@ def main() -> int:
     if not best_white_ext and all_white:
         log("  no white configs passed the gate, falling back to single-probe best")
         best_white_ext = builder.best_per_country(all_white)
+
+    if health is not None and not args.dry_run:
+        health.save()
 
     best_black = builder.top_per_country(best_black_ext, config.BEST_COMPACT_PER_COUNTRY)
     best_white = builder.top_per_country(best_white_ext, config.BEST_COMPACT_PER_COUNTRY)
@@ -420,6 +482,11 @@ def main() -> int:
             "white": len({r.country for r in best_white_ext}),
         },
         "compact": {"black": len(best_black), "white": len(best_white)},
+        "health": {
+            "enabled": health is not None,
+            "tracked": len(health.configs) if health is not None else 0,
+        },
+        "sources_paused": paused,
         "whitelist": {
             "total": len(white_proxies),
             "cidr_ok": wl_cidr_ok,

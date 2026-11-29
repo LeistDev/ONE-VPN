@@ -47,12 +47,21 @@ def _fetch_source(source: dict) -> tuple[dict, list[str], str | None]:
     return source, [], None
 
 
-def collect(types: set[str] | None = None) -> tuple[list[Proxy], list[SourceStat], list[str]]:
-    """Download all sources in parallel and return unique proxies + stats."""
+def collect(
+    types: set[str] | None = None,
+    skip_ids: set[str] | None = None,
+) -> tuple[list[Proxy], list[SourceStat], list[str]]:
+    """Download all sources in parallel and return unique proxies + stats.
+
+    ``skip_ids`` additionally suppresses sources that are in a cooldown (see
+    :class:`scripts.state.SourcesState`); user-managed ``DISABLED_SOURCES`` is
+    always honoured on top of it.
+    """
+    disabled = config.DISABLED_SOURCES | (skip_ids or set())
     selected = [
         s
         for s in config.SOURCES
-        if s["id"] not in config.DISABLED_SOURCES and (types is None or s["type"] in types)
+        if s["id"] not in disabled and (types is None or s["type"] in types)
     ]
 
     raw: list[tuple[dict, list[str], str | None]] = []
@@ -70,7 +79,9 @@ def collect(types: set[str] | None = None) -> tuple[list[Proxy], list[SourceStat
     by_key: dict[str, Proxy] = {}
     stats: list[SourceStat] = []
 
-    for source, links, url_used in raw:
+    # Sort by source id so a config shared by several sources is always
+    # attributed to the same source (stable per-source budget and stats).
+    for source, links, url_used in sorted(raw, key=lambda item: item[0]["id"]):
         parsed = 0
         unsupported = 0
         for line in links:
