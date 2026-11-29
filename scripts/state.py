@@ -45,6 +45,7 @@ class Health:
 
     def __init__(self, data: dict | None = None):
         self.configs: dict[str, dict] = {}
+        self._seen: set[str] = set()
         for key, value in (data or {}).get("configs", {}).items():
             if isinstance(value, dict):
                 self.configs[key] = {
@@ -63,6 +64,11 @@ class Health:
         return item["streak"] if item else 0
 
     def record(self, key: str, ok: bool) -> None:
+        # A config can appear in both the black and the white pass of one run;
+        # count it only once so its streak grows at the same rate as the rest.
+        if key in self._seen:
+            return
+        self._seen.add(key)
         item = self.configs.setdefault(
             key, {"pass": 0, "fail": 0, "streak": 0, "last": 0.0}
         )
