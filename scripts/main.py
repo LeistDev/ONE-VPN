@@ -205,7 +205,7 @@ def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: in
         result = checker.Result(
             proxy=proxy, ip="", country="ZZ", latency_ms=0.0, tcp_ms=None, speed_mbps=0.0
         )
-        result.custom_name = "🆕 LTE  📶"
+        result.custom_name = f"🆕 LTE {proxy.key[:6]} 📶"
         result.explore = True
         results.append(result)
     return results
@@ -632,6 +632,16 @@ def main() -> int:
             "ttl_hours": config.RU_VERIFIED_TTL_HOURS,
         },
         "explore": len(explore),
+        "explore_configs": [
+            {
+                "id": result.proxy.key[:6],
+                "key": result.proxy.key,
+                "host": result.proxy.host,
+                "port": result.proxy.port,
+                "sni": whitelist.sni_of(result.proxy),
+            }
+            for result in explore
+        ],
         "sources_paused": paused,
         "whitelist": {
             "total": len(white_proxies),
