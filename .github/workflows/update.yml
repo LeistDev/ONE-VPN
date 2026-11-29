@@ -71,7 +71,7 @@ jobs:
           DISABLED_SOURCES: ${{ vars.DISABLED_SOURCES }}
           VALIDATE_PROBES: "2"
           WHITE_VALIDATE_PROBES: "3"
-          RU_VERIFIED_TTL_HOURS: "3"
+          RU_VERIFIED_TTL_HOURS: "6"
           WHITE_EXPLORE_PER_RUN: "12"
           FAILED_HOST_TTL_HOURS: "6"
           WHITE_EXPLORE_PER_HOST: "3"

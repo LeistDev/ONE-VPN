@@ -79,7 +79,7 @@ HEALTH_FILE = DATA_DIR / "health.json"
 SOURCES_STATE_FILE = DATA_DIR / "sources_state.json"
 # A config confirmed from a real RU allowlist connection is only trusted for a
 # short time: free servers rotate every few hours.
-RU_VERIFIED_TTL_HOURS = float(os.environ.get("RU_VERIFIED_TTL_HOURS", "3"))
+RU_VERIFIED_TTL_HOURS = float(os.environ.get("RU_VERIFIED_TTL_HOURS", "6"))
 # How many fresh, not-yet-confirmed white candidates to rotate into the full
 # white list each run for real-device testing. Keeps the list small and changing
 # instead of dumping thousands of unverified configs.
@@ -226,26 +226,26 @@ DISABLED_SOURCES = {
 SUBSCRIPTIONS = {
     "1-best-all": {
         "type": "mixed",
-        "title": "вљЎпёЏрџ“¶ ONE-VPN вЂў BEST (BLACK + WHITE)",
+        "title": "РІС™РЋРїС‘РЏСЂСџвЂњВ¶ ONE-VPN РІР‚Сћ BEST (BLACK + WHITE)",
     },
     "2-best-blacklist": {
         "type": "black",
-        "title": "вљЎпёЏ ONE-VPN вЂў BEST BLACKLIST",
+        "title": "РІС™РЋРїС‘РЏ ONE-VPN РІР‚Сћ BEST BLACKLIST",
     },
     "3-best-whitelist": {
         "type": "white",
-        "title": "рџ“¶ ONE-VPN вЂў BEST WHITELIST",
+        "title": "СЂСџвЂњВ¶ ONE-VPN РІР‚Сћ BEST WHITELIST",
     },
     "4-full-whitelist": {
         "type": "white",
-        "title": "рџ“¶ ONE-VPN вЂў FULL WHITELIST",
+        "title": "СЂСџвЂњВ¶ ONE-VPN РІР‚Сћ FULL WHITELIST",
     },
     "5-full-blacklist": {
         "type": "black",
-        "title": "вљЎпёЏ ONE-VPN вЂў FULL BLACKLIST",
+        "title": "РІС™РЋРїС‘РЏ ONE-VPN РІР‚Сћ FULL BLACKLIST",
     },
     "6-best-all-extended": {
         "type": "mixed",
-        "title": "вљЎпёЏрџ“¶ ONE-VPN вЂў BEST EXTENDED",
+        "title": "РІС™РЋРїС‘РЏСЂСџвЂњВ¶ ONE-VPN РІР‚Сћ BEST EXTENDED",
     },
 }
