@@ -66,11 +66,11 @@ jobs:
           TCP_CONCURRENCY: "400"
           PRECHECK_TOTAL_TIMEOUT: "240"
           MAX_TESTS_PER_TYPE: "4000"
-          VALIDATE_PROBES: "3"
+          VALIDATE_PROBES: "2"
           VALIDATE_CONCURRENCY: "24"
-          MIN_SPEED_MBPS: "0.5"
-          MAX_TRIES_PER_COUNTRY: "6"
-          BEST_PER_COUNTRY: "4"
+          MIN_SPEED_MBPS: "0"
+          MAX_TRIES_PER_COUNTRY: "18"
+          BEST_PER_COUNTRY: "12"
         run: python -m scripts.main
 
       - name: Commit updated subscriptions

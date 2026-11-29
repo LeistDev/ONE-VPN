@@ -138,7 +138,7 @@ def select_validated(results: list, ports: queue.Queue, concurrency: int) -> lis
                     candidate.tcp_ms,
                     measure_speed=True,
                     probes=config.VALIDATE_PROBES,
-                    require_speed=True,
+                    require_speed=False,
                 )
             except Exception:  # noqa: BLE001
                 validated = None

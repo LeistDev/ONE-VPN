@@ -79,8 +79,12 @@ class Result:
 
     @property
     def rank(self) -> tuple[float, float]:
-        """Higher is better: score first, then lower latency."""
-        return (self.score, -self.latency_ms)
+        """Higher is better: lower latency first, then higher throughput.
+
+        Throughput is measured through free nodes and is often 0 even when the
+        tunnel works, so latency is the primary signal.
+        """
+        return (-self.latency_ms, self.speed_mbps)
 
 
 # --------------------------------------------------------------------------- #

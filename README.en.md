@@ -22,10 +22,9 @@ ready-to-use subscriptions.
 | 4 | **FULL white list** | Every alive server for white-list bypass | [`4-full-whitelist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/4-full-whitelist.txt) |
 | 5 | **FULL black list** | Every alive server for black-list bypass | [`5-full-blacklist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/5-full-blacklist.txt) |
 
-**BEST** — up to 4 servers per country, ranked by measured throughput. Several servers per country
-act as fallbacks because different nodes get blocked on different carriers and regions, and the
-client picks a working one. **FULL** — all configs that passed the checks (sorted by country and
-speed).
+**BEST** — up to 12 servers per country, sorted by latency (then throughput). Many servers per country
+are needed because different nodes get blocked on different carriers, and the client picks a working
+one. **FULL** — all configs that passed the checks (sorted by country and speed).
 
 > 💡 If your carrier is strict and some BEST nodes fail — use the full lists (4 and 5): they contain
 > hundreds of servers and the client tests each one locally and shows the working ones.
@@ -101,8 +100,10 @@ that block some configs which work fine from abroad. Therefore:
   `4-full-whitelist`;
 - the best servers pass a final **3-probe** check and must deliver at least 0.5 Mbit/s; unstable
   ones are dropped and replaced by the next server of that country;
-- BEST keeps up to **4 servers per country** (different nodes) so there is a fallback when a
-  specific node is blocked on your carrier;
+- BEST keeps up to **12 servers per country** (different nodes, sorted by latency) so there is a
+  fallback when a specific node is blocked on your carrier;
+- **throughput is no longer a hard requirement**: speed tests through free nodes often return 0 even
+  when the tunnel works, so such servers are no longer discarded;
 - for maximum accuracy you can run the test from Russia: a self-hosted runner + the `RUNNER_LABEL`
   repository variable.
 
