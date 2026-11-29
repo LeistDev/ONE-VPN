@@ -226,26 +226,26 @@ DISABLED_SOURCES = {
 SUBSCRIPTIONS = {
     "1-best-all": {
         "type": "mixed",
-        "title": "РІС™РЋРїС‘РЏСЂСџвЂњВ¶ ONE-VPN РІР‚Сћ BEST (BLACK + WHITE)",
+        "title": "⚡️📶 ONE-VPN • BEST (BLACK + WHITE)",
     },
     "2-best-blacklist": {
         "type": "black",
-        "title": "РІС™РЋРїС‘РЏ ONE-VPN РІР‚Сћ BEST BLACKLIST",
+        "title": "⚡️ ONE-VPN • BEST BLACKLIST",
     },
     "3-best-whitelist": {
         "type": "white",
-        "title": "СЂСџвЂњВ¶ ONE-VPN РІР‚Сћ BEST WHITELIST",
+        "title": "📶 ONE-VPN • BEST WHITELIST",
     },
     "4-full-whitelist": {
         "type": "white",
-        "title": "СЂСџвЂњВ¶ ONE-VPN РІР‚Сћ FULL WHITELIST",
+        "title": "📶 ONE-VPN • FULL WHITELIST",
     },
     "5-full-blacklist": {
         "type": "black",
-        "title": "РІС™РЋРїС‘РЏ ONE-VPN РІР‚Сћ FULL BLACKLIST",
+        "title": "⚡️ ONE-VPN • FULL BLACKLIST",
     },
     "6-best-all-extended": {
         "type": "mixed",
-        "title": "РІС™РЋРїС‘РЏСЂСџвЂњВ¶ ONE-VPN РІР‚Сћ BEST EXTENDED",
+        "title": "⚡️📶 ONE-VPN • BEST EXTENDED",
     },
 }
