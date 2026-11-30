@@ -342,16 +342,6 @@ def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: in
     return results
 
 
-def fill_best_all(black: list, black_ext: list, limit: int, per_endpoint: int) -> list:
-    """One best per country, topped up with the next best servers up to ``limit``."""
-    base = black[:limit]
-    if len(base) >= limit:
-        return base
-    taken = {result.proxy.key for result in base}
-    extras = [result for result in black_ext if result.proxy.key not in taken]
-    return cap_endpoints([*base, *extras], per_endpoint, limit)
-
-
 def cap_endpoints(items: list, per_endpoint: int, limit: int) -> list:
     """Take at most ``per_endpoint`` entries per host:port, up to ``limit``."""
     counts: dict[tuple[str, int], int] = {}
@@ -728,12 +718,7 @@ def main() -> int:
     white_for_all = cap_endpoints(
         best_white_ext, config.BEST_ALL_WHITE_PER_ENDPOINT, config.BEST_ALL_WHITE_LIMIT
     )
-    black_for_all = fill_best_all(
-        sort_countries(best_black),
-        sort_countries(best_black_ext),
-        config.BEST_ALL_BLACK_LIMIT,
-        config.MAX_PER_ENDPOINT,
-    )
+    black_for_all = sort_countries(best_black)
     mixed = [(result, "white") for result in white_for_all] + [
         (result, "black") for result in black_for_all
     ]

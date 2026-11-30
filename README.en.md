@@ -26,8 +26,9 @@ rebuilds six ready-to-use subscriptions; the exit country is derived from the re
 | 6 | **BEST extended** | Up to 12 servers per country (black + white) — extended version of the compact list | [`6-best-all-extended.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/6-best-all-extended.txt) |
 
 **BEST** — a compact list: **exactly 1 server per country**, sorted by latency (then throughput).
-**BEST extended** — up to **12 servers per country**: more fallbacks for strict carriers. **FULL** —
-all configs that passed the checks (sorted by country and speed).
+The number of countries is **not capped**: if working servers exist in 80 countries, BEST contains 80
+entries. **BEST extended** — up to **12 servers per country**: more fallbacks for strict carriers.
+**FULL** — all configs that passed the checks (sorted by country and speed).
 
 > 💡 The full lists contain more entries: the client tests each one locally and shows the result.
 
