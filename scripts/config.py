@@ -115,7 +115,7 @@ WHITE_EXPLORE_HIGH_ONLY = os.environ.get("WHITE_EXPLORE_HIGH_ONLY", "1") == "1"
 # If there are not enough high-confidence candidates, fill the rest of the
 # rotation from the whole white pool and let the Russian gate decide. This is the
 # only channel that can surface new allowlist hosts without a phone test.
-WHITE_SCAN_ENABLED = os.environ.get("WHITE_SCAN_ENABLED", "1") == "1"
+WHITE_SCAN_ENABLED = os.environ.get("WHITE_SCAN_ENABLED", "0") == "1"
 # A host that failed a real RU allowlist test is skipped by the rotation for
 # this long, so fresh candidates get exposed instead of known-dead repeats.
 FAILED_HOST_TTL_HOURS = float(os.environ.get("FAILED_HOST_TTL_HOURS", "12"))

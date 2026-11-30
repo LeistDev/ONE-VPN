@@ -77,7 +77,7 @@ jobs:
           FAILED_HOST_TTL_HOURS: "12"
           WHITE_EXPLORE_PER_HOST: "3"
           WHITE_EXPLORE_HIGH_ONLY: "1"
-          WHITE_SCAN_ENABLED: "1"
+          WHITE_SCAN_ENABLED: "0"
           VALIDATE_CONCURRENCY: "24"
           BURST_ENABLED: "1"
           BURST_BYTES: "32768"
