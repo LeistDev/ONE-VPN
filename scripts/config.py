@@ -47,6 +47,16 @@ BEST_ALL_WHITE_LIMIT = int(os.environ.get("BEST_ALL_WHITE_LIMIT", "12"))
 BEST_ALL_WHITE_PER_ENDPOINT = int(os.environ.get("BEST_ALL_WHITE_PER_ENDPOINT", "8"))
 BEST_ALL_BLACK_LIMIT = int(os.environ.get("BEST_ALL_BLACK_LIMIT", "5"))
 
+# --- Russian-vantage gate for black lists ------------------------------------
+# Free public probes inside Russia (Globalping) open TCP to each black node.
+# Nodes that no Russian probe can reach are dropped from the "best" black lists.
+RU_GATE_ENABLED = os.environ.get("RU_GATE_ENABLED", "1") == "1"
+RU_GATE_PROBES = int(os.environ.get("RU_GATE_PROBES", "3"))
+RU_GATE_MAX_TARGETS = int(os.environ.get("RU_GATE_MAX_TARGETS", "60"))
+RU_GATE_CONCURRENCY = int(os.environ.get("RU_GATE_CONCURRENCY", "6"))
+RU_GATE_TTL_HOURS = float(os.environ.get("RU_GATE_TTL_HOURS", "6"))
+RU_GATE_FILE = DATA_DIR / "ru_gate.json"
+
 # --- final validation gate (applied to the "best" subscriptions) -------------
 # Each selected server is re-tested several times in a row; a config is kept
 # only if every probe succeeds and it delivers a minimum real throughput.

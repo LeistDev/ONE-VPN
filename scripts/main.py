@@ -14,7 +14,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
-from . import builder, checker, config, sources, state, whitelist
+from . import builder, checker, config, ru_gate, sources, state, whitelist
 from .sharelinks import parse_line
 
 try:  # keep Windows consoles from crashing on emoji in log output
@@ -610,6 +610,10 @@ def main() -> int:
     best_black = builder.top_per_country(best_black_ext, config.BEST_COMPACT_PER_COUNTRY)
     best_white = builder.top_per_country(best_white_ext, config.BEST_COMPACT_PER_COUNTRY)
 
+    # A black node that Russian probes cannot even open a socket to is useless
+    # for this audience, however alive it looks from the runner.
+    best_black = ru_gate.filter_entries(best_black, log)
+
     log(
         f"Validated black: {len(best_black_ext)} extended / {len(best_black)} compact "
         f"| white: {len(best_white_ext)} extended / {len(best_white)} compact"
@@ -649,9 +653,7 @@ def main() -> int:
     white_for_all = cap_endpoints(
         best_white_ext, config.BEST_ALL_WHITE_PER_ENDPOINT, config.BEST_ALL_WHITE_LIMIT
     )
-    black_for_all = sort_countries(builder.top_per_country(best_black_ext, 1))[
-        : config.BEST_ALL_BLACK_LIMIT
-    ]
+    black_for_all = sort_countries(best_black)[: config.BEST_ALL_BLACK_LIMIT]
     mixed = [(result, "white") for result in white_for_all] + [
         (result, "black") for result in black_for_all
     ]
@@ -749,6 +751,7 @@ def main() -> int:
         },
         "explore": len(explore),
         "failed_hosts_muted": len(failed_hosts),
+        "ru_gate": dict(ru_gate.LAST_RUN),
         "explore_configs": [
             {
                 "id": result.proxy.key[:6],

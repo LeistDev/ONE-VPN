@@ -134,6 +134,22 @@ are stored in `data/ru_verified.json` and placed at the top of the white subscri
 The rest of the list is still rebuilt every hour from fresh sources: parsing, L3 gate, three probes,
 real exit IP and country.
 
+### Russian gate for black lists
+
+The GitHub runner cannot see the Russian network, so nodes that are dead for Russia used to pass the
+checks. The final black lists (`1-best-all`, `2-best-blacklist`) are now additionally verified from
+Russia through free public Globalping probes:
+
+- three Russian probes open TCP to each node's `host:port`;
+- a node is dropped only if **no** probe could establish TCP;
+- TCP is judged, not TLS: Shadowsocks, VMess without TLS, Hysteria2 and TUIC never finish TLS even on
+  a perfectly healthy node;
+- verdicts are cached for six hours (`data/ru_gate.json`), and API errors never drop a node
+  (fail open).
+
+This removes nodes blocked in Russia at IP/port level. Data-level freezes (a stall after 16–20 KB)
+are invisible from outside and are not caught by this gate.
+
 ### Stability history and source auto-pause
 
 - **Stability beats luck.** The bot keeps `data/health.json`: a config that passed the final check
