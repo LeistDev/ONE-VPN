@@ -331,18 +331,6 @@ def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: in
     return results
 
 
-def one_per_country(entries: list) -> list:
-    """Keep the first entry of every country, preserving the given order."""
-    seen: set[str] = set()
-    kept = []
-    for result, kind in entries:
-        if result.country in seen:
-            continue
-        seen.add(result.country)
-        kept.append((result, kind))
-    return kept
-
-
 def cap_endpoints(items: list, per_endpoint: int, limit: int) -> list:
     """Take at most ``per_endpoint`` entries per host:port, up to ``limit``."""
     counts: dict[tuple[str, int], int] = {}
@@ -717,16 +705,12 @@ def main() -> int:
     white_for_all = cap_endpoints(
         best_white_ext, config.BEST_ALL_WHITE_PER_ENDPOINT, config.BEST_ALL_WHITE_LIMIT
     )
+    # One best BLACK server per country. White entries are not subject to that
+    # rule and are always shown in full, even when a country repeats.
     black_for_all = sort_countries(best_black)
-    # 1-best-all means exactly one server per country. White entries come first,
-    # so a country that has a confirmed white node keeps it and loses the black
-    # duplicate; the rest of the white set stays available in the FULL lists.
-    mixed = one_per_country(
-        [
-            *((result, "white") for result in white_for_all),
-            *((result, "black") for result in black_for_all),
-        ]
-    )
+    mixed = [(result, "white") for result in white_for_all] + [
+        (result, "black") for result in black_for_all
+    ]
     extended = combine(best_black_ext, best_white_ext)
 
     entries = {

@@ -25,11 +25,11 @@ rebuilds six ready-to-use subscriptions; the exit country is derived from the re
 | 5 | **FULL black list** | Every verified server for black-list mode | [`5-full-blacklist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/5-full-blacklist.txt) |
 | 6 | **BEST extended** | Up to 12 servers per country (black + white) — extended version of the compact list | [`6-best-all-extended.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/6-best-all-extended.txt) |
 
-**BEST** — a compact list: **exactly 1 server per country**, sorted by latency (then throughput).
-The number of countries is **not capped**: if working servers exist in 80 countries, BEST contains 80
-entries. When a country has a confirmed white node it wins over a black one; the other servers of that
-country stay in the FULL lists. **BEST extended** — up to **12 servers per country**: more fallbacks for
-strict carriers. **FULL** — all configs that passed the checks (sorted by country and speed).
+**BEST** — a compact list. For **black** lists it carries **exactly 1 best server per country**, with no
+cap on the number of countries (80 countries give 80 entries). **White**-list servers are not subject to
+that rule: they are all shown (up to the subscription limit) even when a country repeats.
+**BEST extended** — up to **12 servers per country**: more fallbacks for strict carriers. **FULL** — all
+configs that passed the checks (sorted by country and speed).
 
 > 💡 The full lists contain more entries: the client tests each one locally and shows the result.
 
