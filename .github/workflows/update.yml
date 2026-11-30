@@ -114,7 +114,7 @@ jobs:
           BEST_COMPACT_PER_COUNTRY: "1"
           BEST_ALL_WHITE_LIMIT: "12"
           BEST_ALL_WHITE_PER_ENDPOINT: "8"
-          BEST_ALL_BLACK_LIMIT: "5"
+          BEST_ALL_BLACK_LIMIT: "40"
           RU_GATE_ENABLED: "1"
           RU_GATE_PROBES: "3"
           RU_GATE_MAX_TARGETS: "60"

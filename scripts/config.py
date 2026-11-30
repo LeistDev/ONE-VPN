@@ -48,7 +48,7 @@ BEST_COMPACT_PER_COUNTRY = int(os.environ.get("BEST_COMPACT_PER_COUNTRY", "1"))
 # 1-best-all: lead with confirmed white, cap repeats per endpoint, fewer black.
 BEST_ALL_WHITE_LIMIT = int(os.environ.get("BEST_ALL_WHITE_LIMIT", "12"))
 BEST_ALL_WHITE_PER_ENDPOINT = int(os.environ.get("BEST_ALL_WHITE_PER_ENDPOINT", "8"))
-BEST_ALL_BLACK_LIMIT = int(os.environ.get("BEST_ALL_BLACK_LIMIT", "5"))
+BEST_ALL_BLACK_LIMIT = int(os.environ.get("BEST_ALL_BLACK_LIMIT", "40"))
 
 # --- Russian-vantage gate for black lists ------------------------------------
 # Free public probes inside Russia (Globalping) open TCP to each black node.
