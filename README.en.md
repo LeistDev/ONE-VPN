@@ -150,6 +150,17 @@ Russia through free public Globalping probes:
 This removes nodes blocked in Russia at IP/port level. Data-level freezes (a stall after 16–20 KB)
 are invisible from outside and are not caught by this gate.
 
+### Payload gate: a node must actually carry data
+
+A 200-byte answer proves nothing: many free nodes freeze or get shaped after the first few KB. The
+final check therefore downloads **32 KiB** through the tunnel from `speed.cloudflare.com` and
+requires the full size (8 seconds by default, i.e. a floor of about 32 kbit/s). `example.com` is
+also fetched so nodes that only proxy Cloudflare are visible; for now that is recorded in the report
+(`web_ok`) rather than used as a hard gate.
+
+The gate runs only on final candidates, not on the mass sweep, otherwise the hourly run would not fit
+in its budget.
+
 ### Stability history and source auto-pause
 
 - **Stability beats luck.** The bot keeps `data/health.json`: a config that passed the final check

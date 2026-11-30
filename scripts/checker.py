@@ -28,6 +28,9 @@ SPEED_URLS = [
 ]
 
 INVALID_COUNTRIES = {"", "XX", "T1", "ZZ"}
+# Counters surfaced in report.json so the gate's impact is visible per run.
+BURST_FAILS = 0
+WEB_FAILS = 0
 
 
 @dataclass
@@ -40,6 +43,9 @@ class Result:
     speed_mbps: float
     probes_ok: int = 1
     probes_total: int = 1
+    burst_ok: bool = True
+    burst_mbps: float = 0.0
+    web_ok: bool = True
     # A config confirmed working from a real RU allowlist connection. Such
     # entries bypass the runner's liveness gate and are shown first.
     custom_name: str = ""
@@ -227,6 +233,41 @@ def _lookup_country(ip: str) -> str:
     return ""
 
 
+def _burst(port: int) -> tuple[bool, float]:
+    """Download a fixed 32 KiB chunk through the tunnel.
+
+    A tiny trace response proves nothing about real payload: free nodes are often
+    frozen or shaped after the first few KB. Returning the whole chunk is the
+    cheapest honest proof that the tunnel actually carries data.
+    """
+    url = f"https://speed.cloudflare.com/__down?bytes={config.BURST_BYTES}"
+    out = _curl(
+        port,
+        url,
+        config.BURST_TIMEOUT,
+        ["-o", _DEVNULL, "-w", "__BURST__%{size_download} %{time_total}"],
+        accept_partial=True,
+    )
+    if not out:
+        return False, 0.0
+    _, marker, tail = out.rpartition("__BURST__")
+    if not marker:
+        return False, 0.0
+    try:
+        size_text, time_text = tail.split()
+        size = int(float(size_text))
+        seconds = max(float(time_text), 0.001)
+    except (ValueError, TypeError):
+        return False, 0.0
+    return size >= config.BURST_BYTES, round(size * 8.0 / seconds / 1_000_000.0, 3)
+
+
+def _web(port: int) -> bool:
+    """Reach an ordinary non-Cloudflare site, so 'CF-only' nodes are visible."""
+    out = _curl(port, "https://example.com/", config.BURST_TIMEOUT)
+    return bool(out and "Example Domain" in out)
+
+
 def _speed(port: int) -> float:
     best = 0.0
     for template in SPEED_URLS[:2]:
@@ -262,6 +303,7 @@ def test_proxy(
     measure_speed: bool = True,
     probes: int = 1,
     require_speed: bool = False,
+    burst: bool = False,
 ) -> Result | None:
     """Bring the tunnel up and return measured data, or None if it is dead.
 
@@ -292,6 +334,17 @@ def test_proxy(
         if ok < max(1, probes):
             return None
 
+        burst_ok = True
+        burst_mbps = 0.0
+        web_ok = True
+        if burst:
+            burst_ok, burst_mbps = _burst(socks_port)
+            web_ok = _web(socks_port) if config.BURST_WEB_CHECK else True
+            if not burst_ok:
+                global BURST_FAILS
+                BURST_FAILS += 1
+                return None
+
         speed = _speed(socks_port) if measure_speed else 0.0
         if require_speed and speed < config.MIN_SPEED_MBPS:
             return None
@@ -306,4 +359,7 @@ def test_proxy(
             speed_mbps=speed,
             probes_ok=ok,
             probes_total=max(1, probes),
+            burst_ok=burst_ok,
+            burst_mbps=burst_mbps,
+            web_ok=web_ok,
         )

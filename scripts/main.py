@@ -204,6 +204,29 @@ def build_verified(proxies: list, entries: dict) -> list:
     return results
 
 
+def lint_reject(proxy) -> str:
+    """Reject configs that cannot work for any client, before spending a probe."""
+    if not (0 < proxy.port < 65536):
+        return "bad port"
+    outbound = proxy.outbound
+    try:
+        if proxy.protocol in ("vless", "vmess"):
+            user = outbound["settings"]["vnext"][0]["users"][0]
+            if not user.get("id"):
+                return "no uuid"
+        elif proxy.protocol in ("trojan", "ss"):
+            server = outbound["settings"]["servers"][0]
+            if not server.get("password"):
+                return "no password"
+    except (KeyError, IndexError, TypeError):
+        return "malformed"
+    stream = outbound.get("streamSettings") or {}
+    if str(stream.get("security") or "").lower() == "reality":
+        if not (stream.get("realitySettings") or {}).get("publicKey"):
+            return "reality without pbk"
+    return ""
+
+
 def pbk_of(proxy) -> str:
     """Reality public key, which identifies a working server family."""
     stream = proxy.outbound.get("streamSettings") or {}
@@ -376,6 +399,7 @@ def select_validated(
         selected = []
         tried = 0
         endpoints: dict[tuple[str, int], int] = {}
+        groups: dict[str, int] = {}
         for candidate in grouped[country]:
             if len(selected) >= per_country:
                 break
@@ -385,6 +409,9 @@ def select_validated(
                 break
             endpoint = (candidate.proxy.host, candidate.proxy.port)
             if endpoints.get(endpoint, 0) >= per_endpoint:
+                continue
+            group = pbk_of(candidate.proxy)
+            if group and groups.get(group, 0) >= config.MAX_PER_GROUP:
                 continue
             tried += 1
             socks_port = ports.get()
@@ -396,6 +423,7 @@ def select_validated(
                     measure_speed=True,
                     probes=probes or config.VALIDATE_PROBES,
                     require_speed=False,
+                    burst=config.BURST_ENABLED,
                 )
             except Exception:  # noqa: BLE001
                 validated = None
@@ -404,6 +432,8 @@ def select_validated(
             if validated is not None:
                 selected.append(validated)
                 endpoints[endpoint] = endpoints.get(endpoint, 0) + 1
+                if group:
+                    groups[group] = groups.get(group, 0) + 1
             if health is not None:
                 health.record(candidate.proxy.key, validated is not None)
         return selected
@@ -495,6 +525,11 @@ def main() -> int:
         # White-only configs outside a whitelisted CIDR cannot pass the operator's
         # L3 filter, so do not even spend a TCP probe on them.
         base = [p for p in proxies if ("black" in p.types) or p.wl_cidr]
+
+    before_lint = len(base)
+    base = [p for p in base if not lint_reject(p)]
+    if before_lint != len(base):
+        log(f"Lint: dropped {before_lint - len(base)} structurally broken configs")
 
     # 2. cheap reachability pre-check ---------------------------------------
     if args.skip_tcp:
@@ -752,6 +787,11 @@ def main() -> int:
         "explore": len(explore),
         "failed_hosts_muted": len(failed_hosts),
         "ru_gate": dict(ru_gate.LAST_RUN),
+        "payload_gate": {
+            "enabled": config.BURST_ENABLED,
+            "burst_bytes": config.BURST_BYTES,
+            "burst_fails": checker.BURST_FAILS,
+        },
         "explore_configs": [
             {
                 "id": result.proxy.key[:6],

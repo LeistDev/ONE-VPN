@@ -65,6 +65,15 @@ VALIDATE_PROBES = int(os.environ.get("VALIDATE_PROBES", "2"))
 WHITE_VALIDATE_PROBES = int(os.environ.get("WHITE_VALIDATE_PROBES", "3"))
 VALIDATE_GAP = float(os.environ.get("VALIDATE_GAP", "2"))
 VALIDATE_CONCURRENCY = int(os.environ.get("VALIDATE_CONCURRENCY", "24"))
+
+# --- payload gate -----------------------------------------------------------
+# A tunnel must carry real data, not just answer a 200-byte trace. Free nodes are
+# often frozen or throttled after the first few KB, which a tiny probe cannot see.
+BURST_ENABLED = os.environ.get("BURST_ENABLED", "1") == "1"
+BURST_BYTES = int(os.environ.get("BURST_BYTES", "32768"))
+BURST_TIMEOUT = float(os.environ.get("BURST_TIMEOUT", "8"))
+BURST_WEB_CHECK = os.environ.get("BURST_WEB_CHECK", "1") == "1"
+MAX_PER_GROUP = int(os.environ.get("MAX_PER_GROUP", "2"))
 VALIDATE_TOTAL_TIMEOUT = float(os.environ.get("VALIDATE_TOTAL_TIMEOUT", "480"))
 MAX_TRIES_PER_COUNTRY = int(os.environ.get("MAX_TRIES_PER_COUNTRY", "18"))
 # A single physical endpoint (host:port) often appears in many sources with
