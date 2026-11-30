@@ -173,13 +173,15 @@ in its budget.
 
 ### Schedule
 
-The workflow runs **every hour** (`cron: 0 * * * *`). A full cycle takes roughly 10–25 minutes
-depending on how many configs are alive. The job has a hard 55-minute timeout and a `concurrency`
-group that forbids overlapping runs, therefore:
+The workflow runs **twice an hour** (`cron: 5 * * * *` and `cron: 35 * * * *`): GitHub occasionally
+drops a scheduled run under load, and one such loss used to leave the subscriptions without a refresh
+for many hours. The second run is a safety net; the `concurrency` group keeps them from overlapping.
+A full cycle takes 10–25 minutes and the job has a hard 55-minute timeout, therefore:
 
-- exactly one fresh set of subscriptions is produced per hour;
+- subscriptions refresh at least once an hour even if one run is dropped;
 - a slow run never piles up on top of the next one;
-- the refresh always completes before the end of the current hour.
+- if a fresh config fails validation, the previous subscription file is kept instead of being
+  overwritten with an empty one.
 
 You can trigger it manually via **Actions → Update VPN subscriptions → Run workflow**.
 

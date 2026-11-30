@@ -10,7 +10,10 @@ name: Update VPN subscriptions
 # run can never pile up on top of the next one.
 on:
   schedule:
-    - cron: "0 * * * *"
+    # Two entries an hour: GitHub sometimes drops a scheduled run under load, and
+    # a single cron once left a ten hour gap without any refresh.
+    - cron: "5 * * * *"
+    - cron: "35 * * * *"
   push:
     branches: [main]
     paths:
@@ -29,7 +32,9 @@ concurrency:
 jobs:
   update:
     # Never re-run for commits made by the bot itself (guards against loops).
-    if: ${{ github.actor != 'github-actions[bot]' }}
+    # Scheduled and manual runs must always execute, so the guard is limited to
+    # push events only.
+    if: ${{ github.event_name != 'push' || github.actor != 'github-actions[bot]' }}
     # Optional: set the repository variable RUNNER_LABEL to a self-hosted Linux
     # runner label. A runner located in Russia gives the most realistic
     # black/white-list results; the default hosted runner works without setup.
@@ -48,12 +53,30 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/xray /tmp/singbox
-          curl -sSL -o /tmp/xray.zip https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-64.zip
+
+          # Pin a known-good version but fall back to the latest release: if the
+          # pinned asset ever disappears the whole hourly job would stop.
+          if ! curl -fsSL -o /tmp/xray.zip \
+              https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-64.zip; then
+            echo "pinned xray release unavailable, falling back to latest"
+            curl -fsSL -o /tmp/xray.zip \
+              https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+          fi
           unzip -q -o /tmp/xray.zip -d /tmp/xray
           chmod +x /tmp/xray/xray
-          curl -sSL -o /tmp/singbox.tar.gz https://github.com/SagerNet/sing-box/releases/download/v1.14.6/sing-box-1.14.6-linux-amd64.tar.gz
+
+          SINGBOX_VER="1.14.6"
+          if ! curl -fsSL -o /tmp/singbox.tar.gz \
+              "https://github.com/SagerNet/sing-box/releases/download/v${SINGBOX_VER}/sing-box-${SINGBOX_VER}-linux-amd64.tar.gz"; then
+            echo "pinned sing-box release unavailable, resolving latest tag"
+            SINGBOX_VER=$(curl -fsSL https://api.github.com/repos/SagerNet/sing-box/releases/latest \
+              | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p' | head -n1)
+            curl -fsSL -o /tmp/singbox.tar.gz \
+              "https://github.com/SagerNet/sing-box/releases/download/v${SINGBOX_VER}/sing-box-${SINGBOX_VER}-linux-amd64.tar.gz"
+          fi
           tar -xzf /tmp/singbox.tar.gz -C /tmp/singbox --strip-components=1
           chmod +x /tmp/singbox/sing-box
+
           /tmp/xray/xray version
           /tmp/singbox/sing-box version
 
@@ -68,6 +91,7 @@ jobs:
           MAX_TESTS_PER_TYPE: "4000"
           MIN_TESTS_PER_SOURCE: "40"
           WHITELIST_GATE: "1"
+          WHITELIST_FETCH_TIMEOUT: "20"
           DISABLED_SOURCES: ${{ vars.DISABLED_SOURCES }}
           VALIDATE_PROBES: "2"
           WHITE_VALIDATE_PROBES: "3"
@@ -118,6 +142,10 @@ jobs:
           # hard reset below, otherwise every hour would start from scratch.
           cp -f data/health.json /tmp/generated/data/ 2>/dev/null || true
           cp -f data/sources_state.json /tmp/generated/data/ 2>/dev/null || true
+          # The Russian-gate verdict cache is written during the run; without
+          # this it would be thrown away by the reset below and every hour would
+          # re-probe the same targets until the API rate limit kicks in.
+          cp -f data/ru_gate.json /tmp/generated/data/ 2>/dev/null || true
 
           for attempt in 1 2 3 4 5; do
             git fetch origin main

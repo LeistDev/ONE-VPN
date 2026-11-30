@@ -1,4 +1,4 @@
-"""ONE-VPN collector: fetch -> test -> rank -> build 5 subscriptions."""
+"""ONE-VPN collector: fetch -> test -> rank -> build 6 subscriptions."""
 from __future__ import annotations
 
 import argparse

@@ -12,7 +12,7 @@ import ipaddress
 import socket
 import urllib.request
 
-from .config import FETCH_TIMEOUT
+from .config import WHITELIST_FETCH_TIMEOUT
 from .sharelinks import Proxy
 
 UA = "Mozilla/5.0 (compatible; one-vpn-whitelist-gate/1.0)"
@@ -37,7 +37,7 @@ EXCLUDE_SOURCES = [
 
 def _download(url: str) -> str:
     request = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT) as response:
+    with urllib.request.urlopen(request, timeout=WHITELIST_FETCH_TIMEOUT) as response:
         return response.read().decode("utf-8", "replace")
 
 

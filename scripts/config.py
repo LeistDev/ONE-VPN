@@ -36,6 +36,9 @@ FETCH_TIMEOUT = float(os.environ.get("FETCH_TIMEOUT", "45"))
 # Keep only white configs whose entry IP is inside a community-maintained
 # whitelisted CIDR/IP set (hxehex + ancored + d010b).
 WHITELIST_GATE = os.environ.get("WHITELIST_GATE", "1") == "1"
+# The whitelist lists are fetched from six URLs in sequence; a short timeout
+# keeps a slow mirror from eating the hourly budget.
+WHITELIST_FETCH_TIMEOUT = float(os.environ.get("WHITELIST_FETCH_TIMEOUT", "20"))
 
 # How many validated servers to keep per country in the "best" subscriptions.
 # More than one gives the client fallbacks when a single node is blocked on a
