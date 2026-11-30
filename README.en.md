@@ -2,13 +2,15 @@
 
 **🌐 Language: [Русский](README.md) | English**
 
-An automatically refreshed collection of free VPN configs for bypassing censorship in Russia.
-Every hour GitHub Actions collects public configs from open sources, **actually tests** each one
-through a real tunnel, determines its exit country from the real IP address, and rebuilds six
-ready-to-use subscriptions.
+A technical measurement project: it collects publicly available proxy configurations, tests their
+reachability through a real tunnel and publishes the results as lists. Every hour GitHub Actions
+rebuilds six ready-to-use subscriptions; the exit country is derived from the real IP address.
 
-> ⚡️ Subscriptions refresh automatically once per hour. Just add a link to your VPN client and
-> enable automatic subscription updates.
+> **Notice.** This project is not a VPN service. It does not sell, advertise or provide access, does
+> not own any servers and does not encourage the use of VPN. All material is provided “as is” for
+> informational and research purposes only. Use may be restricted by the law of your country; you are
+> responsible for how you use it. If you do not agree, close this page. The full text is in the
+> “Disclaimer” section below.
 
 ---
 
@@ -16,27 +18,24 @@ ready-to-use subscriptions.
 
 | # | Subscription | What's inside | Link |
 |:-:|:--|:--|:--|
-| 1 | **BEST (black + white)** | One best server per country for black-list bypass **and** for white-list bypass | [`1-best-all.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/1-best-all.txt) |
-| 2 | **BEST black list** | One best server per country for black-list bypass | [`2-best-blacklist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/2-best-blacklist.txt) |
-| 3 | **BEST white list** | One best server per country for white-list bypass | [`3-best-whitelist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/3-best-whitelist.txt) |
-| 4 | **FULL white list** | Every alive server for white-list bypass | [`4-full-whitelist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/4-full-whitelist.txt) |
-| 5 | **FULL black list** | Every alive server for black-list bypass | [`5-full-blacklist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/5-full-blacklist.txt) |
+| 1 | **BEST (black + white)** | One server per country for black-list mode **and** white-list (allowlist) mode | [`1-best-all.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/1-best-all.txt) |
+| 2 | **BEST black list** | One server per country for black-list mode | [`2-best-blacklist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/2-best-blacklist.txt) |
+| 3 | **BEST white list** | One server per country for white-list (allowlist) mode | [`3-best-whitelist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/3-best-whitelist.txt) |
+| 4 | **FULL white list** | Every verified server for white-list (allowlist) mode | [`4-full-whitelist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/4-full-whitelist.txt) |
+| 5 | **FULL black list** | Every verified server for black-list mode | [`5-full-blacklist.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/5-full-blacklist.txt) |
 | 6 | **BEST extended** | Up to 12 servers per country (black + white) — extended version of the compact list | [`6-best-all-extended.txt`](https://raw.githubusercontent.com/LeistDev/ONE-VPN/main/subscriptions/6-best-all-extended.txt) |
 
 **BEST** — a compact list: **exactly 1 server per country**, sorted by latency (then throughput).
 **BEST extended** — up to **12 servers per country**: more fallbacks for strict carriers. **FULL** —
 all configs that passed the checks (sorted by country and speed).
 
-> 💡 If your carrier is strict and some BEST nodes fail — use the full lists (4 and 5): they contain
-> hundreds of servers and the client tests each one locally and shows the working ones.
-Up to 4000 configs per type are tested in a single run — this keeps the job inside the hourly window;
-FULL contains everything that passed the checks.
+> 💡 The full lists contain more entries: the client tests each one locally and shows the result.
 
-### How to connect
+### How to use the subscription files
 
 1. Copy the link of the subscription you need.
 2. In your client choose “Add subscription” / “Import from URL” and paste the link.
-3. Enable automatic subscription updates (hourly) — the file is already refreshed on our side.
+3. Enable automatic subscription updates (hourly) — the file is refreshed on the project side.
 
 Supported clients: **Karing, v2rayNG, v2rayN, Happ, Streisand, v2RayTun, V2Box, Clash Verge Rev,
 Clash Mi, Throne, Shadowrocket** and any client that understands
@@ -48,8 +47,8 @@ Clash Mi, Throne, Shadowrocket** and any client that understands
 
 Each server name is the country flag, the Russian country name, and the list type:
 
-- black-list bypass: `🇩🇪 Германия ⚡️`
-- white-list bypass: `🇩🇪 Германия LTE  📶`
+- black-list mode: `🇩🇪 Германия ⚡️`
+- white-list (allowlist) mode: `🇩🇪 Германия LTE  📶`
 
 In full subscriptions, where a country has several servers, an index is appended:
 `🇩🇪 Германия ⚡️ #1`, `🇩🇪 Германия ⚡️ #2`, and so on. The country is derived from the **real exit
@@ -257,9 +256,46 @@ configs were fetched, how many are alive, per-country breakdown, source errors).
 
 ## ⚠️ Disclaimer
 
-- All configurations come from **public open sources**. This repository does not create or host its
-  own VPN servers.
-- Free public configs do not guarantee speed, stability or privacy. Do not use them for sensitive data.
-- Use the materials in accordance with the laws of your country. You are responsible for your usage.
-- This project is educational: it demonstrates how to automate collecting, testing and publishing
-  proxy lists.
+**Status.** This is an independent technical project that measures the reachability of publicly
+published proxy configurations. It is not a VPN service, provider, vendor or advertiser, owns and
+operates no servers, sells no access and accepts no payment.
+
+**What this project does not do:**
+
+- it does not advertise VPN services and does not encourage or incite their use;
+- it does not list VPN advantages or compare services as a product;
+- it does not explain methods of bypassing blocks and gives no instructions for them;
+- it does not offer access for sale, affiliate links, promo codes or payments;
+- it does not guarantee availability, speed, anonymity or confidentiality.
+
+**Sources.** All configurations are taken from publicly available sources and belong to their authors.
+The project does not verify the lawfulness of their origin and claims no rights to them. Mentioning a
+third-party project does not imply affiliation or endorsement.
+
+**Nature of the material.** Automated test results are provided “as is”, without any warranty. Data may
+be incomplete, outdated or wrong, and false positives are possible. This is not legal advice and not a
+guide to action.
+
+**User responsibility.** Any use of the material is at your own risk and on your own responsibility. You
+must comply with the law of your jurisdiction. If using these configurations is prohibited or restricted
+where you live, do not use them. The author is not liable for the actions of third parties or for the
+consequences of using the material.
+
+**Privacy.** Public configurations provide no privacy guarantee: the node operator can technically see
+the traffic passing through it. Do not use such configurations for sensitive data.
+
+**Rights holders and regulators.** If any material infringes your rights or legal requirements, open an
+issue and the relevant file or entry will be removed.
+
+**Licence.** The project source code is released under the MIT licence (see `LICENSE`). The licence
+covers the code only and grants no rights to the configurations themselves: they belong to their
+authors and are published here as automatically collected links.
+
+**Age and territory.** The material is intended for adults in jurisdictions where its distribution and
+use are lawful. If that is not your case, close this page.
+
+---
+
+**Caveat.** A disclaimer reduces the risk of the material being classified as advertising or
+incitement, but it does not remove legal requirements and does not guarantee that no claims will be
+made. If this matters to you, consult a lawyer.
