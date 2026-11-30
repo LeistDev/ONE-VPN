@@ -155,6 +155,11 @@ def filter_entries(entries: list, log=print) -> list:
     if dropped or unknown:
         log(f"RU gate: dropped {dropped} unreachable, kept {len(kept)} ({unknown} unchecked)")
     LAST_RUN.update(
-        {"checked": len(kept) - unknown, "dropped": dropped, "kept": len(kept), "unknown": unknown}
+        {
+            "checked": LAST_RUN["checked"] + (len(kept) - unknown),
+            "dropped": LAST_RUN["dropped"] + dropped,
+            "kept": LAST_RUN["kept"] + len(kept),
+            "unknown": LAST_RUN["unknown"] + unknown,
+        }
     )
     return kept

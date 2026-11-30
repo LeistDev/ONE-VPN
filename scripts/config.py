@@ -238,6 +238,45 @@ SOURCES: list[dict] = [
             "https://cdn.jsdelivr.net/gh/indelingDanil/MyAppVPN-subs@output/mobile.txt",
         ],
     },
+    # --- sources found by searching the working server's REALITY public key ---
+    # All of these publish configs of the same allowlist panel, including new
+    # UUIDs of the 78.159.240.11 family.
+    {
+        "id": "solispirit-white-ru",
+        "type": "white",
+        "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Russia.txt",
+        "fallbacks": [],
+    },
+    {
+        "id": "hidashimora-white-32",
+        "type": "white",
+        "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/main/configs/32.1.txt",
+        "fallbacks": [],
+    },
+    {
+        "id": "aetris-white-lite",
+        "type": "white",
+        "url": "https://raw.githubusercontent.com/flaafix/AetrisVPN-white-list-lite/main/AetrisVPN.txt",
+        "fallbacks": [],
+    },
+    {
+        "id": "limilco-best",
+        "type": "white",
+        "url": "https://raw.githubusercontent.com/liMilCo/v2r/main/best.txt",
+        "fallbacks": [],
+    },
+    {
+        "id": "hiztin-white-7",
+        "type": "white",
+        "url": "https://raw.githubusercontent.com/hiztin/VLESS-PO-GRIBI/main/deploy/subscriptions/7.txt",
+        "fallbacks": [],
+    },
+    {
+        "id": "openray-white-ru",
+        "type": "white",
+        "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/country/RU.txt",
+        "fallbacks": [],
+    },
 ]
 
 # Comma-separated source ids to skip without editing the source list, e.g.

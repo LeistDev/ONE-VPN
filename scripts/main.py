@@ -606,6 +606,10 @@ def main() -> int:
     alive_keys = {r.proxy.key for r in all_white}
     failed_hosts = load_failed()
     explore = build_explore(proxies, verified, alive_keys, config.WHITE_EXPLORE_PER_RUN)
+    if explore:
+        # The runner cannot reach most Russian allowlist hosting, so measure the
+        # candidates from Russia instead of guessing.
+        explore = ru_gate.filter_entries(explore, log)
     if failed_hosts:
         log(f"Hosts muted after a failed RU test (>{config.FAILED_HOST_TTL_HOURS:g}h): {len(failed_hosts)}")
     if explore:
