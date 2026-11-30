@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-30T14:34:22+00:00",
-  "duration_sec": 906.0,
+  "updated": "2026-11-30T14:49:32+00:00",
+  "duration_sec": 893.5,
   "sources": [
     {
       "id": "aetris-white-lite",
@@ -9,10 +9,10 @@
       "links": 190,
       "parsed": 190,
       "unsupported": 0,
-      "alive": 61,
-      "black": 59,
-      "white": 3,
-      "best": 27
+      "alive": 66,
+      "black": 60,
+      "white": 7,
+      "best": 24
     },
     {
       "id": "apex-white",
@@ -21,10 +21,10 @@
       "links": 113,
       "parsed": 113,
       "unsupported": 0,
-      "alive": 31,
-      "black": 16,
-      "white": 22,
-      "best": 23
+      "alive": 27,
+      "black": 15,
+      "white": 19,
+      "best": 21
     },
     {
       "id": "barry-far-sub1",
@@ -33,8 +33,8 @@
       "links": 495,
       "parsed": 492,
       "unsupported": 3,
-      "alive": 21,
-      "black": 21,
+      "alive": 23,
+      "black": 23,
       "white": 0,
       "best": 7
     },
@@ -45,8 +45,8 @@
       "links": 500,
       "parsed": 500,
       "unsupported": 0,
-      "alive": 53,
-      "black": 53,
+      "alive": 55,
+      "black": 55,
       "white": 0,
       "best": 15
     },
@@ -57,10 +57,10 @@
       "links": 500,
       "parsed": 489,
       "unsupported": 11,
-      "alive": 72,
-      "black": 72,
+      "alive": 66,
+      "black": 66,
       "white": 0,
-      "best": 26
+      "best": 25
     },
     {
       "id": "barry-far-sub4",
@@ -69,10 +69,10 @@
       "links": 500,
       "parsed": 496,
       "unsupported": 4,
-      "alive": 27,
-      "black": 27,
+      "alive": 28,
+      "black": 28,
       "white": 0,
-      "best": 10
+      "best": 11
     },
     {
       "id": "barry-far-sub5",
@@ -81,8 +81,8 @@
       "links": 500,
       "parsed": 500,
       "unsupported": 0,
-      "alive": 8,
-      "black": 8,
+      "alive": 9,
+      "black": 9,
       "white": 0,
       "best": 0
     },
@@ -93,8 +93,8 @@
       "links": 500,
       "parsed": 500,
       "unsupported": 0,
-      "alive": 16,
-      "black": 16,
+      "alive": 15,
+      "black": 15,
       "white": 0,
       "best": 3
     },
@@ -105,10 +105,10 @@
       "links": 500,
       "parsed": 500,
       "unsupported": 0,
-      "alive": 18,
-      "black": 18,
-      "white": 0,
-      "best": 8
+      "alive": 22,
+      "black": 22,
+      "white": 2,
+      "best": 10
     },
     {
       "id": "barry-far-sub8",
@@ -117,8 +117,8 @@
       "links": 500,
       "parsed": 500,
       "unsupported": 0,
-      "alive": 46,
-      "black": 46,
+      "alive": 48,
+      "black": 48,
       "white": 0,
       "best": 0
     },
@@ -129,9 +129,9 @@
       "links": 704,
       "parsed": 704,
       "unsupported": 0,
-      "alive": 0,
-      "black": 0,
-      "white": 0,
+      "alive": 4,
+      "black": 1,
+      "white": 4,
       "best": 2
     },
     {
@@ -141,10 +141,10 @@
       "links": 85,
       "parsed": 85,
       "unsupported": 0,
-      "alive": 16,
-      "black": 16,
-      "white": 0,
-      "best": 3
+      "alive": 19,
+      "black": 19,
+      "white": 1,
+      "best": 2
     },
     {
       "id": "flat447-white-full",
@@ -165,10 +165,10 @@
       "links": 4857,
       "parsed": 4459,
       "unsupported": 398,
-      "alive": 1015,
-      "black": 1015,
-      "white": 7,
-      "best": 124
+      "alive": 1039,
+      "black": 1039,
+      "white": 5,
+      "best": 118
     },
     {
       "id": "goida-black-22",
@@ -177,8 +177,8 @@
       "links": 230,
       "parsed": 230,
       "unsupported": 0,
-      "alive": 38,
-      "black": 38,
+      "alive": 40,
+      "black": 40,
       "white": 0,
       "best": 10
     },
@@ -189,8 +189,8 @@
       "links": 902,
       "parsed": 902,
       "unsupported": 0,
-      "alive": 120,
-      "black": 120,
+      "alive": 161,
+      "black": 161,
       "white": 0,
       "best": 4
     },
@@ -201,10 +201,10 @@
       "links": 799,
       "parsed": 799,
       "unsupported": 0,
-      "alive": 17,
-      "black": 17,
+      "alive": 15,
+      "black": 15,
       "white": 1,
-      "best": 2
+      "best": 3
     },
     {
       "id": "goida-black-25",
@@ -228,7 +228,7 @@
       "alive": 2,
       "black": 2,
       "white": 0,
-      "best": 0
+      "best": 1
     },
     {
       "id": "goida-white-26",
@@ -237,10 +237,10 @@
       "links": 4360,
       "parsed": 4313,
       "unsupported": 47,
-      "alive": 4,
+      "alive": 2,
       "black": 0,
-      "white": 4,
-      "best": 0
+      "white": 2,
+      "best": 1
     },
     {
       "id": "hidashimora-white-32",
@@ -270,25 +270,25 @@
       "id": "igareck-black-ss-all",
       "type": "black",
       "url": "https://raw.githack.com/igareck/vpn-configs-for-russia/main/BLACK_SS%2BAll_RUS.txt",
-      "links": 319,
-      "parsed": 292,
-      "unsupported": 27,
-      "alive": 21,
-      "black": 21,
+      "links": 151,
+      "parsed": 128,
+      "unsupported": 23,
+      "alive": 2,
+      "black": 2,
       "white": 0,
-      "best": 3
+      "best": 0
     },
     {
       "id": "igareck-black-vless-mobile",
       "type": "black",
       "url": "https://raw.githack.com/igareck/vpn-configs-for-russia/main/BLACK_VLESS_RUS_mobile.txt",
-      "links": 143,
-      "parsed": 132,
-      "unsupported": 11,
-      "alive": 3,
-      "black": 3,
+      "links": 144,
+      "parsed": 135,
+      "unsupported": 9,
+      "alive": 21,
+      "black": 21,
       "white": 0,
-      "best": 0
+      "best": 1
     },
     {
       "id": "igareck-white-cidr-all",
@@ -297,9 +297,9 @@
       "links": 104,
       "parsed": 104,
       "unsupported": 0,
-      "alive": 2,
+      "alive": 0,
       "black": 0,
-      "white": 2,
+      "white": 0,
       "best": 0
     },
     {
@@ -333,9 +333,9 @@
       "links": 31,
       "parsed": 31,
       "unsupported": 0,
-      "alive": 2,
+      "alive": 1,
       "black": 0,
-      "white": 2,
+      "white": 1,
       "best": 1
     },
     {
@@ -354,8 +354,8 @@
       "id": "pulseproxy-white",
       "type": "white",
       "url": "https://raw.githubusercontent.com/pie-with-jam/PulseProxy/main/githubmirror/30.txt",
-      "links": 806,
-      "parsed": 806,
+      "links": 811,
+      "parsed": 811,
       "unsupported": 0,
       "alive": 0,
       "black": 0,
@@ -369,22 +369,22 @@
       "links": 257,
       "parsed": 239,
       "unsupported": 18,
-      "alive": 1,
+      "alive": 2,
       "black": 0,
-      "white": 1,
+      "white": 2,
       "best": 0
     },
     {
       "id": "whoahaow-bypass-all",
       "type": "white",
       "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-all.txt",
-      "links": 1079,
-      "parsed": 1079,
+      "links": 1005,
+      "parsed": 1005,
       "unsupported": 0,
-      "alive": 4,
+      "alive": 28,
       "black": 0,
-      "white": 4,
-      "best": 8
+      "white": 28,
+      "best": 11
     },
     {
       "id": "wlunlocker-white",
@@ -405,91 +405,92 @@
       "links": 124,
       "parsed": 124,
       "unsupported": 0,
-      "alive": 6,
+      "alive": 2,
       "black": 0,
-      "white": 6,
-      "best": 3
+      "white": 2,
+      "best": 1
     }
   ],
   "counts": {
-    "unique": 13560,
-    "reachable": 5087,
-    "dead": 541,
-    "unknown": 3517,
-    "tested": 6081,
-    "alive": 1607,
-    "black": 1568,
-    "white": 55
+    "unique": 13475,
+    "reachable": 5378,
+    "dead": 644,
+    "unknown": 3087,
+    "tested": 6049,
+    "alive": 1700,
+    "black": 1641,
+    "white": 77
   },
   "countries": {
     "black": {
-      "US": 442,
-      "NL": 376,
-      "JP": 211,
-      "DE": 149,
-      "FR": 59,
-      "FI": 35,
-      "GB": 31,
-      "SG": 31,
-      "PL": 28,
-      "RU": 27,
-      "HK": 26,
-      "ES": 22,
-      "CA": 19,
-      "IT": 17,
+      "US": 499,
+      "NL": 374,
+      "JP": 210,
+      "DE": 158,
+      "FR": 56,
+      "SG": 41,
+      "FI": 40,
+      "GB": 38,
+      "RU": 29,
+      "PL": 26,
+      "HK": 20,
+      "CA": 18,
+      "IT": 18,
+      "ES": 14,
+      "CH": 13,
       "SE": 13,
-      "CH": 12,
-      "KR": 10,
-      "EE": 9,
-      "BY": 7,
-      "RO": 6,
-      "BG": 6,
-      "AU": 5,
+      "KR": 11,
+      "EE": 10,
+      "BG": 7,
+      "AL": 6,
+      "BE": 6,
+      "RO": 5,
       "AT": 4,
-      "IN": 4,
-      "CZ": 3,
+      "VN": 3,
+      "LV": 3,
       "BR": 3,
-      "LV": 2,
-      "TH": 2,
-      "VN": 1,
-      "NO": 1,
-      "CL": 1,
-      "CY": 1,
+      "IN": 3,
+      "AM": 2,
+      "UA": 1,
+      "TW": 1,
+      "CZ": 1,
       "LT": 1,
+      "CY": 1,
+      "NO": 1,
+      "HU": 1,
+      "AU": 1,
+      "TR": 1,
       "KZ": 1,
-      "GR": 1,
-      "IL": 1,
-      "TW": 1
+      "BY": 1
     },
     "white": {
-      "DE": 21,
-      "GB": 13,
-      "US": 8,
-      "NL": 5,
-      "RU": 2,
-      "KZ": 1,
-      "FR": 1,
-      "SE": 1,
+      "RU": 24,
+      "DE": 17,
+      "PL": 10,
+      "NL": 8,
+      "FI": 8,
+      "US": 6,
       "JP": 1,
-      "PL": 1,
-      "GE": 1
+      "SE": 1,
+      "FR": 1,
+      "GB": 1
     }
   },
   "validated": {
-    "black": 240,
-    "white": 41
+    "black": 232,
+    "white": 43
   },
   "validated_countries": {
-    "black": 36,
-    "white": 8
+    "black": 32,
+    "white": 9
   },
   "compact": {
     "black": 28,
-    "white": 8
+    "white": 9
   },
   "health": {
     "enabled": true,
-    "tracked": 775
+    "tracked": 794
   },
   "verified": {
     "active": 12,
@@ -497,81 +498,45 @@
     "fresh_hours": 12.0,
     "stale": 12
   },
-  "explore": 5,
+  "explore": 1,
   "failed_hosts_muted": 1,
   "ru_gate": {
-    "checked": 32,
-    "dropped": 12,
-    "kept": 33,
+    "checked": 28,
+    "dropped": 8,
+    "kept": 29,
     "unknown": 1
   },
   "payload_gate": {
     "enabled": true,
     "burst_bytes": 32768,
-    "burst_fails": 26
+    "burst_fails": 18
   },
   "explore_configs": [
     {
-      "id": "bcae96",
-      "key": "bcae96e979c2f669acee3de563784f644e348654",
-      "host": "78.159.240.11",
-      "port": 445,
-      "sni": "passport.yandex.ru",
-      "source": "whoahaow-bypass-all",
-      "tier": "high"
-    },
-    {
-      "id": "536b91",
-      "key": "536b91e3ee95e724947259ebf1f857f7854d463c",
-      "host": "78.159.240.11",
-      "port": 445,
-      "sni": "passport.yandex.ru",
-      "source": "whoahaow-bypass-all",
-      "tier": "high"
-    },
-    {
-      "id": "4b7b5d",
-      "key": "4b7b5da2de7e0ef20ac78e48ffed5c7ada6c1b69",
+      "id": "516c12",
+      "key": "516c1224bbd9b3d1acd121585598d50a4231a85a",
       "host": "78.159.246.83",
       "port": 445,
       "sni": "passport.yandex.ru",
-      "source": "barry-far-sub7",
-      "tier": "high"
-    },
-    {
-      "id": "84a4ef",
-      "key": "84a4ef5f0c06fd2d8f92a8d33d3ad9c7ccbd112b",
-      "host": "78.159.246.83",
-      "port": 445,
-      "sni": "passport.yandex.ru",
-      "source": "coloramamoe-white",
-      "tier": "high"
-    },
-    {
-      "id": "4be76e",
-      "key": "4be76e6e3871847628cf1d5de48f6b9b392c42d1",
-      "host": "78.159.246.83",
-      "port": 445,
-      "sni": "passport.yandex.ru",
-      "source": "coloramamoe-white",
+      "source": "goida-white-26",
       "tier": "high"
     }
   ],
   "sources_paused": [],
   "whitelist": {
-    "total": 7304,
-    "cidr_ok": 2155,
-    "sni_ok": 4464,
-    "alive": 55,
+    "total": 7243,
+    "cidr_ok": 2149,
+    "sni_ok": 4472,
+    "alive": 77,
     "gate": true
   },
   "subscriptions": {
     "1-best-all": 17,
     "2-best-blacklist": 28,
-    "3-best-whitelist": 8,
-    "4-full-whitelist": 46,
-    "5-full-blacklist": 1568,
-    "6-best-all-extended": 273
+    "3-best-whitelist": 9,
+    "4-full-whitelist": 44,
+    "5-full-blacklist": 1641,
+    "6-best-all-extended": 265
   },
   "skipped": [],
   "errors": []
