@@ -267,8 +267,35 @@ def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: in
         """Same host or same reality key as a config that is known to work."""
         return proxy.host in hosts or pbk_of(proxy) in good_pbks
 
+    hour = time.strftime("%Y%m%d%H")
+
+    def scan_score(proxy) -> int:
+        """Rough prior for a white candidate that is not part of a known family."""
+        value = 0
+        if proxy.wl_sni:
+            value += 2
+        if whitelist.sni_of(proxy) in snis:
+            value += 1
+        stream = proxy.outbound.get("streamSettings") or {}
+        if str(stream.get("security")).lower() in ("reality", "tls"):
+            value += 1
+        if pbk_of(proxy):
+            value += 1
+        return value
+
     if config.WHITE_EXPLORE_HIGH_ONLY:
-        pending = [proxy for proxy in pending if is_high(proxy)]
+        high = [proxy for proxy in pending if is_high(proxy)]
+        if config.WHITE_SCAN_ENABLED and len(high) < limit:
+            rest = [proxy for proxy in pending if not is_high(proxy)]
+            rest.sort(
+                key=lambda proxy: (
+                    -scan_score(proxy),
+                    hashlib.sha1(f"{proxy.key}{hour}".encode()).hexdigest(),
+                )
+            )
+            pending = high + rest[: max(0, limit - len(high))]
+        else:
+            pending = high
 
     def score(proxy) -> int:
         value = 0
@@ -289,7 +316,6 @@ def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: in
             value += 1
         return value
 
-    hour = time.strftime("%Y%m%d%H")
     pending.sort(
         key=lambda proxy: (
             -score(proxy),
