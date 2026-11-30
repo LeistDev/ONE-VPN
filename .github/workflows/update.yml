@@ -96,7 +96,6 @@ jobs:
           VALIDATE_PROBES: "2"
           WHITE_VALIDATE_PROBES: "3"
           RU_VERIFIED_TTL_HOURS: "0"
-          RU_VERIFIED_FRESH_HOURS: "12"
           WHITE_EXPLORE_PER_RUN: "12"
           FAILED_HOST_TTL_HOURS: "12"
           WHITE_EXPLORE_PER_HOST: "3"

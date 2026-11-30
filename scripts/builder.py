@@ -33,6 +33,16 @@ def flag(code: str) -> str:
     return chr(0x1F1E6 + ord(code[0]) - 65) + chr(0x1F1E6 + ord(code[1]) - 65)
 
 
+def has_flag(name: str) -> bool:
+    """True when the name already contains a regional-indicator flag emoji."""
+    return any(0x1F1E6 <= ord(ch) <= 0x1F1FF for ch in name or "")
+
+
+def with_globe(name: str) -> str:
+    """Prefix a globe when a display name carries no country flag."""
+    return name if has_flag(name) else f"🌐 {name}"
+
+
 def country_label(code: str) -> str:
     code = (code or "").upper()
     return countries().get(code) or code or "Unknown"
@@ -86,12 +96,10 @@ def render(entries: list[tuple[Result, str]], title: str, unique_names: bool) ->
         entries,
         key=lambda item: (
             0
-            if getattr(item[0], "verified", False) and not item[0].custom_name.startswith("⏳")
-            else 1
             if getattr(item[0], "verified", False)
-            else 2
+            else 1
             if getattr(item[0], "explore", False)
-            else 3,
+            else 2,
             _country_order(item[0].country),
             item[1],
             -item[0].speed_mbps,

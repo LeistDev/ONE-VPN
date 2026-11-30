@@ -120,16 +120,20 @@ SNI is recorded for information only (some operators filter by IP alone, and req
 SNI would drop working nodes). White subscriptions may therefore be small or empty — that is more
 honest than hundreds of dead servers.
 
-### Manually confirmed nodes (✅ / ⏳)
+### Manually confirmed nodes (✅ / 🌐)
 
 Allowlist access can only be verified from a Russian network, so nodes confirmed by hand from a phone
 are stored in `data/ru_verified.json` and placed at the top of the white subscriptions:
 
-- **✅** — confirmed less than 12 hours ago;
-- **⏳** — confirmed a while ago but still listed. The runner cannot verify allowlist access, so such
-  nodes are not dropped automatically: otherwise the lists would empty out between phone tests;
+- **✅** — the node was confirmed by a real connection and stays listed until it is reported dead; the
+  runner cannot re-check allowlist access, so these entries have no timer;
+- **🌐** — the server has no specific country in its name (for example `🌐 ✅ LTE VK`); it is not an
+  error but a marker that the country is not part of the display name;
 - a node is removed only when it is reported dead — it goes to `data/ru_failed.json` and is not
-  offered again for six hours.
+  offered again for twelve hours.
+
+The rest of the list is still rebuilt every hour from fresh sources: parsing, L3 gate, three probes,
+real exit IP and country.
 
 The rest of the list is still rebuilt every hour from fresh sources: parsing, L3 gate, three probes,
 real exit IP and country.

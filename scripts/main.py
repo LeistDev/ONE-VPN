@@ -150,34 +150,29 @@ def build_verified(proxies: list, entries: dict) -> list:
 
     ``RU_VERIFIED_TTL_HOURS`` of 0 keeps them until they are reported dead, which
     is what allows the white lists to stay usable without constant phone tests.
-    Older entries are still kept but labelled as stale.
     """
     if not entries:
         return []
     by_key = {proxy.key: proxy for proxy in proxies}
     now = datetime.now(timezone.utc)
     ttl = config.RU_VERIFIED_TTL_HOURS * 3600
-    fresh = config.RU_VERIFIED_FRESH_HOURS * 3600
     failed_keys = load_failed_keys()
     results = []
     expired = 0
-    stale = 0
     for key, meta in entries.items():
         if key in failed_keys:
             continue
-        age = None
         confirmed = meta.get("confirmed")
         if confirmed:
             try:
                 when = datetime.fromisoformat(str(confirmed))
                 if when.tzinfo is None:
                     when = when.replace(tzinfo=timezone.utc)
-                age = (now - when).total_seconds()
-                if ttl > 0 and age > ttl:
+                if ttl > 0 and (now - when).total_seconds() > ttl:
                     expired += 1
                     continue
             except ValueError:
-                age = None
+                pass
         proxy = by_key.get(key) or parse_line(str(meta.get("url") or ""), "white", "verified")
         if proxy is None:
             continue
@@ -189,18 +184,12 @@ def build_verified(proxies: list, entries: dict) -> list:
             tcp_ms=None,
             speed_mbps=0.0,
         )
-        name = str(meta.get("name") or "✅ LTE  📶")
-        if age is not None and age > fresh:
-            name = name.replace("✅", "⏳", 1)
-            stale += 1
-        result.custom_name = name
+        result.custom_name = builder.with_globe(str(meta.get("name") or "✅ LTE  📶"))
         result.source = str(meta.get("source") or "")
         result.verified = True
         results.append(result)
     if expired:
         log(f"Verified RU configs expired (>{config.RU_VERIFIED_TTL_HOURS:g}h): {expired}")
-    if stale:
-        log(f"Verified RU configs not re-tested for >{config.RU_VERIFIED_FRESH_HOURS:g}h: {stale} (shown as stale)")
     return results
 
 
@@ -334,7 +323,7 @@ def build_explore(proxies: list, verified: list, alive_keys: set[str], limit: in
         # High tier = the same host or the same reality key as a config that is
         # known to work. Low tier = only the publisher matches, so it is a lottery.
         high = is_high(proxy)
-        result.custom_name = f"{'🎯' if high else '🆕'} LTE {proxy.key[:6]} 📶"
+        result.custom_name = builder.with_globe(f"{'🎯' if high else '🆕'} LTE {proxy.key[:6]} 📶")
         result.explore = True
         results.append(result)
         if len(results) >= limit:
@@ -689,12 +678,10 @@ def main() -> int:
             items,
             key=lambda r: (
                 0
-                if getattr(r, "verified", False) and not r.custom_name.startswith("⏳")
-                else 1
                 if getattr(r, "verified", False)
-                else 2
+                else 1
                 if getattr(r, "explore", False)
-                else 3,
+                else 2,
                 builder.country_label(r.country).lower(),
             ),
         )
@@ -811,8 +798,6 @@ def main() -> int:
         "verified": {
             "active": len(verified),
             "ttl_hours": config.RU_VERIFIED_TTL_HOURS,
-            "fresh_hours": config.RU_VERIFIED_FRESH_HOURS,
-            "stale": sum(1 for r in verified if r.custom_name.startswith("⏳")),
         },
         "explore": len(explore),
         "failed_hosts_muted": len(failed_hosts),
