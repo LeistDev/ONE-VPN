@@ -27,8 +27,9 @@ rebuilds six ready-to-use subscriptions; the exit country is derived from the re
 
 **BEST** — a compact list: **exactly 1 server per country**, sorted by latency (then throughput).
 The number of countries is **not capped**: if working servers exist in 80 countries, BEST contains 80
-entries. **BEST extended** — up to **12 servers per country**: more fallbacks for strict carriers.
-**FULL** — all configs that passed the checks (sorted by country and speed).
+entries. When a country has a confirmed white node it wins over a black one; the other servers of that
+country stay in the FULL lists. **BEST extended** — up to **12 servers per country**: more fallbacks for
+strict carriers. **FULL** — all configs that passed the checks (sorted by country and speed).
 
 > 💡 The full lists contain more entries: the client tests each one locally and shows the result.
 
