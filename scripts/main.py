@@ -725,9 +725,9 @@ def main() -> int:
     extended = combine(best_black_ext, best_white_ext)
 
     entries = {
-        "1-best-all": (mixed, False),
-        "2-best-blacklist": ([(r, "black") for r in sort_countries(best_black)], False),
-        "3-best-whitelist": ([(r, "white") for r in sort_countries(best_white)], False),
+        "1-best-all": (mixed, True),
+        "2-best-blacklist": ([(r, "black") for r in sort_countries(best_black)], True),
+        "3-best-whitelist": ([(r, "white") for r in sort_countries(best_white)], True),
         "4-full-whitelist": ([(r, "white") for r in sort_countries(merge_special(best_white_ext))], True),
         "5-full-blacklist": ([(r, "black") for r in sort_countries(all_black)], True),
         "6-best-all-extended": (extended, True),
