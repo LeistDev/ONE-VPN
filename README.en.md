@@ -178,10 +178,13 @@ in its budget.
 
 ### Schedule
 
-The workflow runs **twice an hour** (`cron: 5 * * * *` and `cron: 35 * * * *`): GitHub occasionally
-drops a scheduled run under load, and one such loss used to leave the subscriptions without a refresh
-for many hours. The second run is a safety net; the `concurrency` group keeps them from overlapping.
-A full cycle takes 10–25 minutes and the job has a hard 55-minute timeout, therefore:
+The workflow runs **twice an hour** (`cron: 13 * * * *` and `cron: 43 * * * *`), offset from the top of
+the hour because that is GitHub's busiest slot. Note that GitHub's **built-in scheduler is best-effort**:
+the `schedule` event can be delayed by hours and dropped entirely, and young or low-activity
+repositories are queued with the lowest priority. That is why the in-repo cron is kept only as a free
+backup and reliable refreshes are driven by an external scheduler (see below). The `concurrency` group
+keeps runs from overlapping and the freshness check skips duplicate work, so with a full cycle of
+10–25 minutes and a hard 55-minute timeout:
 
 - subscriptions refresh at least once an hour even if one run is dropped;
 - a slow run never piles up on top of the next one;
@@ -189,6 +192,45 @@ A full cycle takes 10–25 minutes and the job has a hard 55-minute timeout, the
   overwritten with an empty one.
 
 You can trigger it manually via **Actions → Update VPN subscriptions → Run workflow**.
+
+### Reliable hourly runs (external trigger)
+
+If the Actions tab shows runs only every few hours instead of hourly, that is a limitation of GitHub's
+scheduler, not a configuration error. The workflow can be started from outside in two ways:
+
+1. **`workflow_dispatch`** — `POST /repos/LeistDev/ONE-VPN/actions/workflows/update.yml/dispatches`
+   with body `{"ref":"main"}`;
+2. **`repository_dispatch`** — `POST /repos/LeistDev/ONE-VPN/dispatches` with body
+   `{"event_type":"refresh-subscriptions"}`.
+
+One-time setup (free):
+
+1. Create a **fine-grained personal access token**: Settings → Developer settings → Personal access
+   tokens → Fine-grained tokens. Scope it to the `ONE-VPN` repository only, permission
+   **Actions: Read and write**.
+2. Register a free account at [cron-job.org](https://cron-job.org) (or UptimeRobot, Google Cloud
+   Scheduler, etc.) and create a job:
+   - URL: `https://api.github.com/repos/LeistDev/ONE-VPN/actions/workflows/update.yml/dispatches`
+   - Method: `POST`
+   - Headers:
+     - `Accept: application/vnd.github+json`
+     - `Authorization: Bearer YOUR_TOKEN`
+     - `X-GitHub-Api-Version: 2022-11-28`
+   - Body: `{"ref":"main"}`
+   - Schedule: every hour (e.g. at `:17`).
+3. Test it by hand with the same request:
+
+   ```bash
+   curl -i -X POST \
+     -H "Accept: application/vnd.github+json" \
+     -H "Authorization: Bearer YOUR_TOKEN" \
+     -H "X-GitHub-Api-Version: 2022-11-28" \
+     https://api.github.com/repos/LeistDev/ONE-VPN/actions/workflows/update.yml/dispatches \
+     -d '{"ref":"main"}'
+   ```
+
+   A `204 No Content` response means the run has been queued.
+4. You can keep the built-in cron: the freshness guard prevents it from duplicating the work.
 
 ---
 

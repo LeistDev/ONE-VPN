@@ -1,19 +1,35 @@
 name: Update VPN subscriptions
 
-# Refreshes every subscription once per hour.
+# Refreshes every subscription roughly once per hour.
 #
 # A full cycle (download -> TCP pre-check -> real tunnel test -> speed test ->
-# rebuild 5 subscriptions) takes roughly 10-25 minutes depending on how many
-# configs are alive. The workflow is scheduled at minute 0 of every hour, has a
-# hard 55-minute timeout and a concurrency group that forbids overlapping runs,
-# so each hour produces exactly one fresh set of subscription files and a slow
-# run can never pile up on top of the next one.
+# rebuild 6 subscriptions) takes roughly 10-25 minutes depending on how many
+# configs are alive. The job has a hard 55-minute timeout and a concurrency group
+# that forbids overlapping runs, so a slow run can never pile up on top of the
+# next one, and a duplicate trigger is skipped while the data is still fresh.
+#
+# IMPORTANT: GitHub's `schedule` event is best-effort and may be delayed for
+# hours or dropped entirely (busiest at the top of the hour, worse for young or
+# quiet repositories). The in-repo cron below is only a backup. For reliable
+# hourly refreshes wire up an external scheduler that calls the GitHub API — see
+# "Надёжный запуск каждый час" / "Reliable hourly runs" in the README.
 on:
+  # GitHub's own scheduler is best-effort: it delays queued runs under load and
+  # silently DROPS them, and the top of the hour is the busiest slot. Young or
+  # low-activity repositories are queued with the lowest priority, which is why
+  # an hourly cron can end up running only a couple of times a day.
+  #
+  # These two entries are therefore only a free backup, offset from :00/:30 to
+  # dodge the worst congestion. For a dependable hourly refresh, trigger the
+  # workflow from an external scheduler through the GitHub API instead (see the
+  # "Reliable hourly runs" / "Надёжный запуск каждый час" section in the README).
   schedule:
-    # Two entries an hour: GitHub sometimes drops a scheduled run under load, and
-    # a single cron once left a ten hour gap without any refresh.
-    - cron: "5 * * * *"
-    - cron: "35 * * * *"
+    - cron: "13 * * * *"
+    - cron: "43 * * * *"
+  # Lets an external cron (cron-job.org, UptimeRobot, Cloud Scheduler, ...) start
+  # a run on time via POST /repos/{owner}/{repo}/actions/workflows/update.yml/dispatches.
+  repository_dispatch:
+    types: [refresh-subscriptions]
   push:
     branches: [main]
     paths:
@@ -49,7 +65,39 @@ jobs:
         with:
           python-version: "3.12"
 
+      # The built-in schedule and an external cron can both fire around the same
+      # time. If the last successful refresh is very recent, the duplicate run
+      # exits early instead of doing the whole cycle twice. Manual dispatches and
+      # code pushes are never skipped, so a fix can always be tested immediately.
+      - name: Decide whether a refresh is needed
+        id: gate
+        if: >-
+          github.event_name == 'schedule' ||
+          github.event_name == 'repository_dispatch'
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import datetime as dt
+          import json
+          import os
+
+          skip = False
+          try:
+              data = json.load(open("subscriptions/report.json", encoding="utf-8"))
+              updated = dt.datetime.fromisoformat(str(data["updated"]))
+              if updated.tzinfo is None:
+                  updated = updated.replace(tzinfo=dt.timezone.utc)
+              age_min = (dt.datetime.now(dt.timezone.utc) - updated).total_seconds() / 60
+              skip = age_min < 25
+              print(f"last refresh was {age_min:.1f} min ago -> skip={skip}")
+          except Exception as exc:  # noqa: BLE001
+              print(f"freshness check failed ({exc}); will run anyway")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"skip={'true' if skip else 'false'}\n")
+          PY
+
       - name: Install xray-core and sing-box
+        if: steps.gate.outputs.skip != 'true'
         run: |
           set -euo pipefail
           mkdir -p /tmp/xray /tmp/singbox
@@ -81,6 +129,7 @@ jobs:
           /tmp/singbox/sing-box version
 
       - name: Collect, test and rebuild subscriptions
+        if: steps.gate.outputs.skip != 'true'
         env:
           XRAY_BIN: /tmp/xray/xray
           SINGBOX_BIN: /tmp/singbox/sing-box
@@ -124,6 +173,7 @@ jobs:
         run: python -m scripts.main
 
       - name: Commit updated subscriptions
+        if: steps.gate.outputs.skip != 'true'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
