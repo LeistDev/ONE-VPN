@@ -1,15 +1,16 @@
 # profile-title: 📶 ONE-VPN • BEST WHITELIST
 # profile-update-interval: 1
-# Updated: 2026-12-16 18:10 UTC
-# Configs: 10
+# Updated: 2026-12-16 22:10 UTC
+# Configs: 11
 
 vless://37af0181-5598-4aad-a040-d926bcb65757@78.159.240.11:445?encryption=none&fp=firefox&mode=gun&pbk=VHWmCkZwC5XE-ctv0p8BinjoIx4SWgJUIsZPrhNf6TA&security=reality&serviceName=grpc&sni=passport.yandex.ru&type=grpc#%F0%9F%8C%90%20%E2%9C%85%20LTE%20VK%20%20%F0%9F%93%B6
 vless://2ddcac5c-b95b-43fb-b378-beb5e7897cca@de1g.klen.team:443?encryption=none&type=ws&security=tls&sni=de1g.klen.team&fp=firefox&alpn=http%2F1.1&path=%2Fstatic%2Fmedia%2FGMACzRPz8XD9zd9q8Q8.bin#%F0%9F%87%A9%F0%9F%87%AA%20%D0%93%D0%B5%D1%80%D0%BC%D0%B0%D0%BD%D0%B8%D1%8F%20LTE%20%20%F0%9F%93%B6
-vless://3245bd1b-dad2-0002-9a23-faa461089239@plugintile.videostockmarket.org:443?encryption=none&type=ws&security=tls&sni=plugintile.videostockmarket.org&fp=firefox&path=%2Fmedia%2Fws%2F#%F0%9F%87%B0%F0%9F%87%BF%20%D0%9A%D0%B0%D0%B7%D0%B0%D1%85%D1%81%D1%82%D0%B0%D0%BD%20LTE%20%20%F0%9F%93%B6
 vless://95967c4e-f3ed-441c-b593-1b1e70f6154a@185.86.147.204:14443?host=ras.rtkdvbr.cc&path=%2Feuapws&security=tls&sni=ras.rtkdvbr.cc&type=ws&encryption=none#%F0%9F%87%B3%F0%9F%87%B1%20%D0%9D%D0%B8%D0%B4%D0%B5%D1%80%D0%BB%D0%B0%D0%BD%D0%B4%D1%8B%20LTE%20%20%F0%9F%93%B6
+vless://06731db7-b1ad-4a23-98a2-a02c2a8b89af@87.242.127.51:12496?flow=xtls-rprx-vision&security=reality&sni=pl29.static-s3.org&fp=firefox&pbk=M4bIEFeV4wQZCKR19dbmDgDEoYQD0uXHKj9nfP4V7RQ&sid=8e9a2ce5d3aafcbd#%F0%9F%87%B5%F0%9F%87%B1%20%D0%9F%D0%BE%D0%BB%D1%8C%D1%88%D0%B0%20LTE%20%20%F0%9F%93%B6
 vmess://eyJ2IjoiMiIsInBzIjoi8J+HtfCfh7kg0J/QvtGA0YLRg9Cz0LDQu9C40Y8gTFRFICDwn5O2IiwiYWRkIjoiMTg1LjIyMi4yMDMuNiIsInBvcnQiOiIxMTM3MSIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwiYWlkIjoiMCIsInNjeSI6ImF1dG8iLCJuZXQiOiJ0Y3AiLCJ0eXBlIjoiIiwidGxzIjoidGxzIiwic25pIjoieG1maGxweS5jb20ifQ==
 vmess://eyJ2IjoiMiIsInBzIjoi8J+HuPCfh6wg0KHQuNC90LPQsNC/0YPRgCBMVEUgIPCfk7YiLCJhZGQiOiI4Ny4yMjkuNDguNiIsInBvcnQiOiIxMTM3MSIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwiYWlkIjoiMCIsInNjeSI6ImF1dG8iLCJuZXQiOiJ0Y3AiLCJ0eXBlIjoibm9uZSIsInRscyI6InRscyIsInNuaSI6InhtZmhscHkuY29tIiwiaG9zdCI6IiIsInBhdGgiOiIiLCJhbHBuIjoiIiwiZnAiOiIifQ==
-ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.215.132.18:19999#%F0%9F%87%BA%F0%9F%87%B8%20%D0%A1%D0%BE%D0%B5%D0%B4%D0%B8%D0%BD%D0%B5%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%A8%D1%82%D0%B0%D1%82%D1%8B%20LTE%20%20%F0%9F%93%B6
+vless://1f8cf47a-b66a-4916-979f-26edfcf44eea@185.95.231.156:443?alpn=h3&flow=xtls-rprx-vision&fp=random&pbk=8eXftARun6KH38UZhuqIfPR1VF2DLS9RMBZEnF5k6To&security=reality&sid=a3a578ab&sni=www.apple.com&type=tcp#%F0%9F%87%BA%F0%9F%87%B8%20%D0%A1%D0%BE%D0%B5%D0%B4%D0%B8%D0%BD%D0%B5%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%A8%D1%82%D0%B0%D1%82%D1%8B%20LTE%20%20%F0%9F%93%B6
+ss://MjAyMi1ibGFrZTMtYWVzLTEyOC1nY206RTVXKzBzaXhCSXNjdklZOW5wL2Jwdz09OmNDSkNZNFc2K3VLckZBWTlvdjkyV3c9PQ==@185.93.68.214:2053#%F0%9F%87%B9%F0%9F%87%B7%20%D0%A2%D1%83%D1%80%D1%86%D0%B8%D1%8F%20LTE%20%20%F0%9F%93%B6
+vless://ffa07fbb-a027-40ce-a857-a73a1c2ead8b@37.139.40.128:443?alpn=http%2F1.1&fp=edge&host=notes128.gazette.help&path=%2Fapi%2Fnotes%2Fv128-fi&security=tls&sni=notes128.gazette.help&type=ws#%F0%9F%87%AB%F0%9F%87%AE%20%D0%A4%D0%B8%D0%BD%D0%BB%D1%8F%D0%BD%D0%B4%D0%B8%D1%8F%20LTE%20%20%F0%9F%93%B6
 vless://6acbb906-839c-47eb-971a-9a1c4181c0d2@88.218.42.25:443?security=reality&encryption=none&pbk=WQKkH8fhUL1HScfGdaVTAtCS-F1D5f-7NJgJ2gdwRyU&fp=chrome&spx=%2F&type=tcp&flow=xtls-rprx-vision&sni=www.microsoft.com&sid=9c16f325#%F0%9F%87%AB%F0%9F%87%B7%20%D0%A4%D1%80%D0%B0%D0%BD%D1%86%D0%B8%D1%8F%20LTE%20%20%F0%9F%93%B6
 vless://43875cea-4940-4e9c-8362-b3858171968f@185.103.164.69:8010?type=xhttp&headerType=none&security=tls&encryption=none&sni=ch3.skskks.top&fp=firefox&alpn=h2&path=%2Fxh&host=ch3.skskks.top&mode=auto#%F0%9F%87%A8%F0%9F%87%AD%20%D0%A8%D0%B2%D0%B5%D0%B9%D1%86%D0%B0%D1%80%D0%B8%D1%8F%20LTE%20%20%F0%9F%93%B6
-vless://4e4f1f70-5e56-4a76-bb9d-db087f4690c4@185.222.43.175:443?encryption=none&security=tls&type=ws&path=%2Ftyxyws&host=jp3.yohototo.top&sni=jp3.yohototo.top&fp=unsafe#%F0%9F%87%AF%F0%9F%87%B5%20%D0%AF%D0%BF%D0%BE%D0%BD%D0%B8%D1%8F%20LTE%20%20%F0%9F%93%B6
